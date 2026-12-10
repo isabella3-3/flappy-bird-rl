@@ -1,0 +1,8 @@
+metodo;semillas;tuberias (test, 50 mapas);exito (llega a 50);retorno;pasos hasta 3 tuberias (entrenamiento)
+Aleatorio;-;0.0 +- 0.0;0 %;-7.6 +- 0.9;-
+Regla simple;-;30.3 +- 16.9;30 %;144.5 +- 78.3;-
+DQN;3;30.4 +- 3.0;35 %;144.8 +- 13.2;106666
+Double DQN;3;34.6 +- 5.2;49 %;164.3 +- 23.9;113333
+PPO (valores de las diapositivas);1;0.0 +- 0.0;0 %;4.1 +- 0.3;no llega
+PPO (basado en Schulman 2017, Atari);1;0.0 +- 0.0;0 %;2.0 +- 0.0;no llega
+A2C;1;no evaluado (se atasca en 'no saltar nunca'; parado tras la partida 1100, paso ~37.400);-;-;no llega

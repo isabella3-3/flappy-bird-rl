@@ -1,0 +1,8 @@
+# barrido de hiperparametros: se cambia uno cada vez y el resto se queda como en base.yaml
+base: configs/base.yaml
+semillas: [0, 1, 2]
+procesos_a_la_vez: 4     # entrenamientos en paralelo (con 5 no cabe en la RAM de 31 GB)
+carpeta: resultados/barrido
+barrer:
+  lr: [0.00001, 0.00003, 0.0001, 0.0003, 0.001]
+  target_update_freq: [250, 500, 1000, 2500, 5000]

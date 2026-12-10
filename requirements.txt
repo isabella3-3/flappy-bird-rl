@@ -1,0 +1,13 @@
+# librerias del proyecto con las versiones exactas usadas (Python 3.13.14, Windows 11)
+# PyTorch con GPU: instalar antes, desde la web de PyTorch, la version para CUDA 13.0:
+#   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
+# (sin GPU tambien funciona con la version normal de torch, pero entrenar es mucho mas lento)
+torch==2.14.1
+gymnasium==1.4.0
+flappy-bird-gymnasium==0.4.0
+pygame==2.6.1
+numpy==2.5.5
+pillow==13.0.0
+matplotlib==3.11.2
+PyYAML==6.0.3
+plotly==7.2.0

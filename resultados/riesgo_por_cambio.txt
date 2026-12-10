@@ -1,0 +1,24 @@
+riesgo de choque segun el cambio de altura (DQN y Double DQN, 3 semillas, mapas de test)
+
+cambio (px, + = subir) | tuberias pasadas | choques | riesgo
+    -70 |   128 |  13 | 9.22 %
+    -60 |   280 |  20 | 6.67 %
+    -50 |   452 |   5 | 1.09 %
+    -40 |   589 |   8 | 1.34 %
+    -30 |   776 |   7 | 0.89 %
+    -20 |   768 |  10 | 1.29 %
+    -10 |  1140 |  16 | 1.38 %
+      0 |  1196 |  22 | 1.81 %
+     10 |  1054 |  19 | 1.77 %
+     20 |   927 |  17 | 1.8 %
+     30 |   714 |   7 | 0.97 %
+     40 |   588 |   7 | 1.18 %
+     50 |   476 |   4 | 0.83 %
+     60 |   255 |   4 | 1.54 %
+     70 |   123 |   3 | 2.38 %
+
+agrupado por tamaño del cambio (sin importar si sube o baja):
+   misma altura (0)   | 1196 pasadas | 22 choques | riesgo 1.81 %
+   pequeño (10-20)    | 3889 pasadas | 62 choques | riesgo 1.57 %
+   medio (30-40)      | 2667 pasadas | 29 choques | riesgo 1.08 %
+   grande (50-70)     | 1714 pasadas | 49 choques | riesgo 2.78 %

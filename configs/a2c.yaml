@@ -1,0 +1,15 @@
+# ajustes del actor-critico (A2C). lo comun (pasos, limites, evaluacion) igual que el DQN (base.yaml)
+pasos_totales: 200000
+max_pasos: 1000          # limite de pasos por partida (como el DQN)
+gamma: 0.99
+lr_actor: 0.0001         # como el lr del DQN
+lr_critico: 0.0001
+n_pasos: 128             # pasos que se juegan antes de cada actualizacion
+gae_lambda: 0.95         # GAE (0 = actor-critico de un paso, 1 = como REINFORCE con baseline)
+entropy_coef: 0.01       # pequeño premio por explorar
+seed: 0
+episodios_eval: 10
+semilla_eval: 1000
+eval_limite_tuberias: 50
+eval_max_pasos: 5000
+guardar_cada: 50000

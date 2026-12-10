@@ -1,0 +1,8 @@
+# Double DQN final con los mejores ajustes del barrido (el DQN final ya esta entrenado en el barrido)
+base: configs/base.yaml
+semillas: [0, 1, 2]
+procesos_a_la_vez: 3
+carpeta: resultados/final
+prefijo: double_dqn
+barrer:
+  double: [true]

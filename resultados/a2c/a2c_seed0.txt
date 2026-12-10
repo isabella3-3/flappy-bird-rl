@@ -1,0 +1,12 @@
+usando: cuda
+paso 5000 | episodio 100 | recompensa media (ult. 20): -6.54 | tuberias media: 0.0
+paso 9531 | episodio 200 | recompensa media (ult. 20): 2.1 | tuberias media: 0.0
+paso 12631 | episodio 300 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 15731 | episodio 400 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 18831 | episodio 500 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 21931 | episodio 600 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 25031 | episodio 700 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 28131 | episodio 800 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 31231 | episodio 900 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 34331 | episodio 1000 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0
+paso 37431 | episodio 1100 | recompensa media (ult. 20): 2.0 | tuberias media: 0.0

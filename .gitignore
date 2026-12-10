@@ -1,0 +1,51 @@
+# lo que NO se sube al repositorio
+
+# material de la asignatura y documentos de la propuesta
+*.pdf
+*.docx
+
+# temporales de python
+__pycache__/
+
+# redes: pesan mucho. solo se suben las 6 finales (3 DQN y 3 Double DQN, en resultados/final)
+*.pt
+!resultados/final/dqn_seed0.pt
+!resultados/final/dqn_seed1.pt
+!resultados/final/dqn_seed2.pt
+!resultados/final/double_dqn_seed0.pt
+!resultados/final/double_dqn_seed1.pt
+!resultados/final/double_dqn_seed2.pt
+
+# apuntes personales para escribir la memoria
+notas_memoria.txt
+
+# ajustes de Claude Code
+.claude/
+
+# primeras pruebas (antes de varios arreglos) y evaluaciones antiguas, sustituidas por el test
+resultados/dqn_seed0.json
+resultados/doubledqn_seed0.json
+resultados/log_dqn_seed0.txt
+resultados/log_doubledqn_seed0.txt
+resultados/log_reevaluar.txt
+resultados/log_eval_final.txt
+resultados/final/eval_final.json
+resultados/final/choques_double.txt
+resultados/barrido_batch/eval_50mapas.json
+resultados/barrido_batch/barrido_batch_50mapas.png
+
+# diarios de entrenamiento (.txt): lo mismo esta en su .json. se suben solo el del A2C
+# (no tiene json, se paro a mitad) y los resultados de los analisis
+resultados/**/*.txt
+!resultados/a2c/a2c_seed0.txt
+!resultados/analisis/*.txt
+!resultados/riesgo_por_cambio.txt
+
+# copia de seguridad local
+copia_json_con_eval_antigua.zip
+estado_pajaro.png
+
+# archivos de R / RStudio
+.Rhistory
+.RData
+.Rproj.user/

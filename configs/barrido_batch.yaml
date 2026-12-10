@@ -1,0 +1,7 @@
+# barrido del tamaño del minilote (el resto como en base.yaml, con lr y C ya elegidos)
+base: configs/base.yaml
+semillas: [0, 1, 2]
+procesos_a_la_vez: 4
+carpeta: resultados/barrido_batch
+barrer:
+  batch_size: [16, 32, 64, 128]

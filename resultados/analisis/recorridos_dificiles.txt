@@ -1,0 +1,8 @@
+recorridos dificiles hechos a mano, hasta 50 tuberias
+red                    | zigzag   | bajo     | alto     | escalera
+dqn_seed0.pt           | 8        | 50       | 6        | 50      
+dqn_seed1.pt           | 8        | 27       | 50       | 14      
+dqn_seed2.pt           | 2        | 50       | 50       | 50      
+double_dqn_seed0.pt    | 17       | 50       | 50       | 50      
+double_dqn_seed1.pt    | 15       | 50       | 50       | 9       
+double_dqn_seed2.pt    | 50       | 50       | 18       | 3       

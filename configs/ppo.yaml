@@ -1,0 +1,17 @@
+# PPO, version 1: valores habituales de PPO vistos en clase. lo comun igual que el DQN
+pasos_totales: 200000
+max_pasos: 1000          # limite de pasos por partida (como el DQN)
+gamma: 0.99
+lr_actor: 0.0001         # como el lr del DQN
+lr_critico: 0.0001
+n_pasos: 2048            # tamaño del lote: pasos jugados antes de cada actualizacion
+n_epochs: 10             # K: veces que se repasa cada lote
+minibatch_size: 64
+clip_epsilon: 0.2        # recorte: el cociente no sale de [0.8, 1.2]
+gae_lambda: 0.95
+seed: 0
+episodios_eval: 10
+semilla_eval: 1000
+eval_limite_tuberias: 50
+eval_max_pasos: 5000
+guardar_cada: 50000

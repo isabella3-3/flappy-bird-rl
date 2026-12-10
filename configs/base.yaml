@@ -1,0 +1,21 @@
+# ajustes del DQN. lr, C y batch_size son los elegidos en los barridos; el resto de configs parte de aqui
+pasos_totales: 200000
+max_pasos: 1000          # limite de pasos por partida
+gamma: 0.99
+lr: 0.0001
+batch_size: 32
+buffer_capacity: 50000
+learning_starts: 5000    # pasos al azar antes de empezar a aprender
+target_update_freq: 1000 # C
+epsilon_start: 1.0
+epsilon_end: 0.01
+epsilon_decay_steps: 20000
+seed: 0
+double: false            # false = DQN, true = Double DQN
+episodios_eval: 10       # mapas de la evaluacion de cada entrenamiento (barrido)
+semilla_eval: 1000       # VALIDACION: mapas 1000-1009, para elegir ajustes en los barridos
+semilla_test: 5000       # TEST: mapas 5000-5049, solo para la evaluacion final
+episodios_test: 50       # mapas del test
+eval_limite_tuberias: 50 # en la evaluacion la partida acaba al pasar 50 tuberias
+eval_max_pasos: 5000     # por si acaso (50 tuberias son ~1850 pasos)
+guardar_cada: 50000      # copia de la red cada 50000 pasos (para ver como jugaba)

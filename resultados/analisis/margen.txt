@@ -1,0 +1,12 @@
+margen al pasar por los huecos (mapas de test 5000-5049, hasta 50 tuberias). maximo posible 38 px
+
+DQN dqn_seed0.pt: 1563 tuberias | margen medio 9.0 px | con menos de 5 px: 18.4 %
+DQN dqn_seed1.pt: 1646 tuberias | margen medio 10.0 px | con menos de 5 px: 11.2 %
+DQN dqn_seed2.pt: 1318 tuberias | margen medio 8.8 px | con menos de 5 px: 18.1 %
+DQN (3 semillas juntas): 4527 tuberias | margen medio 9.3 px | minimo -10 px | con menos de 5 px: 15.7 %
+
+Double DQN double_dqn_seed0.pt: 1719 tuberias | margen medio 9.5 px | con menos de 5 px: 12.3 %
+Double DQN double_dqn_seed1.pt: 1406 tuberias | margen medio 8.4 px | con menos de 5 px: 21.3 %
+Double DQN double_dqn_seed2.pt: 2041 tuberias | margen medio 8.9 px | con menos de 5 px: 16.9 %
+Double DQN (3 semillas juntas): 5166 tuberias | margen medio 9.0 px | minimo -10 px | con menos de 5 px: 16.6 %
+
