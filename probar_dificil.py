@@ -1,25 +1,23 @@
 # probar las redes finales en recorridos dificiles hechos a mano (no al azar), hasta 50 tuberias
 # el juego tiene 8 alturas de hueco: 0 = el mas alto ... 7 = el mas bajo
 # recorridos: zigzag (bajo, alto, bajo, alto...), bajo, alto, escalera
-# uso: python probar_dificil.py                     (las 6 redes finales, guarda resultados/analisis/recorridos_dificiles.txt)
+# uso: python probar_dificil.py                     (las 9 redes finales, guarda resultados/analisis/recorridos_dificiles.txt)
 #      python probar_dificil.py red.pt zigzag ver   (una red y un recorrido, en una ventana)
 
 import os
 import sys
 import pygame
-import torch
 import yaml
 import entrenar  # modo determinista
 from imagenes import FlappyImagenes
-from dqn import RedQ
+from cargar_red import cargar, REDES
 
 ALTURAS = [20, 30, 40, 50, 60, 70, 80, 90]  # las 8 alturas de hueco del juego
 RECORRIDOS = ["zigzag", "bajo", "alto", "escalera"]
 
-with open("configs/base.yaml") as f:
+with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
-redes = ["resultados/final/dqn_seed0.pt", "resultados/final/dqn_seed1.pt", "resultados/final/dqn_seed2.pt",
-         "resultados/final/double_dqn_seed0.pt", "resultados/final/double_dqn_seed1.pt", "resultados/final/double_dqn_seed2.pt"]
+redes = REDES["DQN"] + REDES["Double DQN"] + REDES["PPO"]
 recorridos = RECORRIDOS
 if len(sys.argv) > 1:
     redes = [sys.argv[1]]
@@ -65,7 +63,6 @@ def tuberia_a_mano():
 
 juego._get_random_pipe = tuberia_a_mano
 
-device = "cuda" if torch.cuda.is_available() else "cpu"
 if ver:
     pygame.init()
     pantalla = pygame.display.set_mode((288, 512))
@@ -74,17 +71,14 @@ if ver:
 lineas = ["recorridos dificiles hechos a mano, hasta " + str(base["eval_limite_tuberias"]) + " tuberias",
           "red".ljust(22) + " | " + " | ".join(r.ljust(8) for r in recorridos)]
 for archivo in redes:
-    red = RedQ(2).to(device)
-    red.load_state_dict(torch.load(archivo, map_location=device))
+    elegir = cargar(archivo)
     fila = []
     for nombre in recorridos:
         contador = 0
         state = env.reset(seed=0)
         fin = False
         while not fin:
-            with torch.no_grad():
-                q = red(torch.as_tensor(state, device=device).unsqueeze(0))
-            action = int(torch.argmax(q).item())
+            action = elegir(state)
             state, reward, terminated, truncated, info = env.step(action)
             fin = terminated or truncated
             if ver:

@@ -1,6 +1,6 @@
 # entrenar el DQN en flappy bird con imagenes
 # el bucle va por pasos, no por episodios (Tema 7)
-# uso: python entrenar.py configs/base.yaml
+# uso: python entrenar.py configs/dqn_barrido.yaml
 
 import json
 import os
@@ -55,6 +55,11 @@ def entrenar(params, carpeta, nombre):
     recompensas_ep = []
     tuberias_ep = []
     pasos_ep = []  # en que paso acaba cada episodio
+    # si el yaml tiene validar_cada: validar cada cierto numero de pasos y quedarse con la mejor red
+    # (igual que en entrenar_ppo.py). si no, se guarda la ultima, como antes
+    validar_cada = params.get("validar_cada")
+    validaciones = []  # [paso, tuberias media] en los mapas de validacion
+    mejor = -1.0
     total = 0
     inicio = time.time()
 
@@ -75,6 +80,15 @@ def entrenar(params, carpeta, nombre):
         # h) cada C pasos copiar a la red objetivo
         if step % agente.target_update_freq == 0:
             agente.sync_target_network()
+        # validacion: jugar sin azar en los mapas de validacion y guardar la mejor red
+        if validar_cada and (step % validar_cada == 0 or step == params["pasos_totales"]):
+            _, tub_val = evaluar(agente, params)
+            validaciones.append([step, float(np.mean(tub_val))])
+            print("paso", step, "| validacion: tuberias", np.mean(tub_val), tub_val, flush=True)
+            if np.mean(tub_val) >= mejor:
+                mejor = float(np.mean(tub_val))
+                os.makedirs(carpeta, exist_ok=True)
+                agente.guardar(os.path.join(carpeta, nombre + ".pt"))
         # copia de la red cada cierto numero de pasos, para ver luego como jugaba en cada momento
         if step % params["guardar_cada"] == 0 and step < params["pasos_totales"]:
             agente.guardar(os.path.join(carpeta, nombre + "_paso" + str(step) + ".pt"))
@@ -94,6 +108,10 @@ def entrenar(params, carpeta, nombre):
 
     tiempo = time.time() - inicio
     print("tiempo de entrenamiento:", round(tiempo / 60, 1), "min", flush=True)
+
+    if validar_cada:
+        agente.guardar(os.path.join(carpeta, nombre + "_final.pt"))  # la ultima red, por si acaso
+        agente.cargar(os.path.join(carpeta, nombre + ".pt"))         # se evalua la mejor en validacion
 
     # evaluacion final sin explorar
     rec_eval, tub_eval = evaluar(agente, params)
@@ -116,14 +134,17 @@ def entrenar(params, carpeta, nombre):
         "eval_limite_tuberias": params["eval_limite_tuberias"],
         "eval_exito": float(np.mean(np.array(tub_eval) >= params["eval_limite_tuberias"])),
     }
+    if validar_cada:
+        datos["validaciones"] = validaciones
     with open(os.path.join(carpeta, nombre + ".json"), "w") as f:
         json.dump(datos, f)
-    agente.guardar(os.path.join(carpeta, nombre + ".pt"))
+    if not validar_cada:
+        agente.guardar(os.path.join(carpeta, nombre + ".pt"))  # sin validacion: la ultima
     print("guardado en", os.path.join(carpeta, nombre + ".json"), flush=True)
 
 
 if __name__ == "__main__":
-    archivo = "configs/base.yaml"
+    archivo = "configs/dqn_barrido.yaml"
     if len(sys.argv) > 1:
         archivo = sys.argv[1]
     with open(archivo) as f:

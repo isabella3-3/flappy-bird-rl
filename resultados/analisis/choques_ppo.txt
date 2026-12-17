@@ -1,0 +1,20 @@
+partidas: 150 | tuberias media: 35.7 | llegan a 50: 49 %
+choques: 76
+   tubo de arriba : 51 (67 %)
+   tubo de abajo : 25 (33 %)
+   suelo : 0 (0 %)
+
+cambio de altura del hueco (px, + = subir) | tuberias | choques | % choque
+   bajar mucho (< -40)    |   494 |   28 | 5.7 %
+   bajar un poco          |  1807 |   18 | 1.0 %
+   misma altura           |   669 |    5 | 0.7 %
+   subir un poco          |  1833 |   13 | 0.7 %
+   subir mucho (> 40)     |   475 |   12 | 2.5 %
+
+contra que tubo segun el cambio de altura | tubo de arriba | tubo de abajo
+   bajar mucho (< -40)    |    18 |    10
+   bajar un poco          |     8 |    10
+   misma altura           |     2 |     3
+   subir un poco          |    12 |     1
+   subir mucho (> 40)     |    11 |     1
+   (choques en la primera tuberia, sin cambio de altura: 0)

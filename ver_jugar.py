@@ -1,14 +1,13 @@
 # ver jugar al agente entrenado en una ventana
 # uso: python ver_jugar.py [modelo.pt] [partidas] [primer mapa] [limite de tuberias]
-# ej:  python ver_jugar.py resultados/final/double_dqn_seed0.pt 1 5000
+# ej:  python ver_jugar.py resultados/ppo_final/ppo_seed2.pt 1 5000   (sirve para DQN, Double DQN y PPO)
 
 import sys
 import pygame
-import torch
 from imagenes import FlappyImagenes
-from dqn import RedQ
+from cargar_red import cargar
 
-archivo = "resultados/final/dqn_seed0.pt"  # DQN final, semilla 0
+archivo = "resultados/double_dqn_final/double_dqn_seed1.pt"  # Double DQN, semilla 1 (la mejor en el test)
 if len(sys.argv) > 1:
     archivo = sys.argv[1]
 partidas = 3
@@ -21,9 +20,7 @@ limite = 50  # como la evaluacion final
 if len(sys.argv) > 4:
     limite = int(sys.argv[4])
 
-device = "cuda" if torch.cuda.is_available() else "cpu"
-red = RedQ(2).to(device)
-red.load_state_dict(torch.load(archivo, map_location=device))
+elegir = cargar(archivo)
 
 env = FlappyImagenes(max_pasos=100000, limite_tuberias=limite)  # hasta 'limite' tuberias (50 por defecto)
 pygame.init()
@@ -36,10 +33,7 @@ for partida in range(partidas):
     fin = False
     while not fin:
         pygame.event.pump()  # para que la ventana no se quede colgada
-        # la accion con mas Q (sin azar)
-        with torch.no_grad():
-            q = red(torch.as_tensor(state, device=device).unsqueeze(0))
-        action = int(torch.argmax(q).item())
+        action = elegir(state)  # sin azar
         state, reward, terminated, truncated, info = env.step(action)
         total = total + reward
         fin = terminated or truncated

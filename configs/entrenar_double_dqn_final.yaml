@@ -1,0 +1,9 @@
+# Double DQN final: 2.000.000 de pasos y 3 semillas (mismo presupuesto que el PPO)
+# uso: python barrido.py configs/entrenar_double_dqn_final.yaml
+base: configs/dqn_final.yaml
+semillas: [0, 1, 2]
+procesos_a_la_vez: 3
+carpeta: resultados/double_dqn_final
+prefijo: double_dqn                # nombres: double_dqn_seed0, double_dqn_seed1, double_dqn_seed2
+barrer:
+  double: [true]

@@ -1,6 +1,7 @@
 # entrenar PPO en flappy bird con imagenes
 # jugar n pasos, repasar el lote K veces con el recorte y tirarlo
-# uso: python entrenar_ppo.py configs/ppo.yaml
+# cada cierto numero de pasos se valida y se guarda la mejor red (PPO sube y baja mucho)
+# uso: python entrenar_ppo.py configs/ppo_final.yaml [semilla]
 
 import json
 import os
@@ -27,6 +28,8 @@ def entrenar_ppo(params, carpeta, nombre):
     recompensas_ep = []
     tuberias_ep = []
     pasos_ep = []
+    validaciones = []  # [paso, tuberias media] en los mapas de validacion
+    mejor = -1.0       # mejor media de tuberias en validacion hasta ahora
     total = 0
     inicio = time.time()
     # el lote de n pasos (luego se tira)
@@ -63,12 +66,25 @@ def entrenar_ppo(params, carpeta, nombre):
             agente.update(states, actions, rewards, next_states, terminateds, fines, log_probs)
             states, actions, rewards, next_states, terminateds, fines, log_probs = [], [], [], [], [], [], []
 
+        # cada validar_cada pasos: jugar sin azar en los mapas de validacion y guardar la mejor red
+        # (con el nombre de siempre, asi evaluar_test.py la usa sin cambios)
+        if step % params.get("validar_cada", 100000) == 0 or step == params["pasos_totales"]:
+            _, tub_val = entrenar.evaluar(agente, params)
+            validaciones.append([step, float(np.mean(tub_val))])
+            print("paso", step, "| validacion: tuberias", np.mean(tub_val), tub_val, flush=True)
+            if np.mean(tub_val) >= mejor:
+                mejor = float(np.mean(tub_val))
+                agente.guardar(os.path.join(carpeta, nombre + ".pt"))
+
         if step % params["guardar_cada"] == 0 and step < params["pasos_totales"]:
             agente.guardar(os.path.join(carpeta, nombre + "_paso" + str(step) + ".pt"))
     env.close()
 
     tiempo = time.time() - inicio
     print("tiempo de entrenamiento:", round(tiempo / 60, 1), "min", flush=True)
+
+    agente.guardar(os.path.join(carpeta, nombre + "_final.pt"))  # la ultima red, por si acaso
+    agente.cargar(os.path.join(carpeta, nombre + ".pt"))         # se evalua la mejor en validacion
 
     # evaluacion igual que el DQN
     rec_eval, tub_eval = entrenar.evaluar(agente, params)
@@ -80,19 +96,22 @@ def entrenar_ppo(params, carpeta, nombre):
         "recompensas_ep": recompensas_ep, "tuberias_ep": tuberias_ep, "pasos_ep": pasos_ep,
         "eval_recompensas": rec_eval, "eval_tuberias": tub_eval,
         "eval_limite_tuberias": params["eval_limite_tuberias"],
+        "validaciones": validaciones,
         "eval_exito": float(np.mean(np.array(tub_eval) >= params["eval_limite_tuberias"])),
     }
     with open(os.path.join(carpeta, nombre + ".json"), "w") as f:
         json.dump(datos, f)
-    agente.guardar(os.path.join(carpeta, nombre + ".pt"))
     print("guardado en", os.path.join(carpeta, nombre + ".json"), flush=True)
 
 
 if __name__ == "__main__":
-    archivo = "configs/ppo.yaml"
+    archivo = "configs/ppo_final.yaml"
     if len(sys.argv) > 1:
         archivo = sys.argv[1]
     with open(archivo) as f:
         params = yaml.safe_load(f)
-    carpeta = params.get("carpeta", "resultados/ppo")
-    entrenar_ppo(params, carpeta, os.path.basename(carpeta) + "_seed" + str(params["seed"]))
+    if len(sys.argv) > 2:
+        params["seed"] = int(sys.argv[2])  # otra semilla sin tocar el yaml
+    carpeta = params.get("carpeta", "resultados/ppo_final")
+    prefijo = params.get("prefijo", os.path.basename(carpeta))  # ppo -> ppo_seed0, ppo_seed1...
+    entrenar_ppo(params, carpeta, prefijo + "_seed" + str(params["seed"]))

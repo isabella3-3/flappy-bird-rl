@@ -1,26 +1,25 @@
 # donde se choca el pajaro: contra que tubo, y si se choca mas cuando el hueco cambia mucho de altura
 # juega los mapas de test hasta 50 tuberias con las redes finales
-# uso: python analizar_choques.py                   (DQN y Double DQN, guarda resultados/analisis/choques_*.txt)
-#      python analizar_choques.py red1.pt red2.pt   (las redes que quieras, solo lo escribe)
+# uso: python analizar_choques.py                  (DQN, Double DQN y PPO, guarda resultados/analisis/choques_*.txt)
+#      python analizar_choques.py DQN PPO          (solo esos metodos)
+#      python analizar_choques.py red1.pt red2.pt  (las redes que quieras, solo lo escribe)
 
 import os
 import sys
 import numpy as np
-import torch
 import yaml
 import entrenar  # modo determinista
 from imagenes import FlappyImagenes
-from dqn import RedQ
+from cargar_red import cargar, REDES
 
 ALTO_PAJARO = 24
 ANCHO_PAJARO = 34
 ALTO_TUBO = 320
 ANCHO_TUBO = 52
-with open("configs/base.yaml") as f:
+with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
 partidas = base["episodios_test"]
 semilla = base["semilla_test"]
-device = "cuda" if torch.cuda.is_available() else "cpu"
 
 
 # juega con las redes y devuelve el resumen (lineas de texto)
@@ -30,8 +29,7 @@ def analizar(archivos):
     tuberias_total = []
 
     for archivo in archivos:
-        red = RedQ(2).to(device)
-        red.load_state_dict(torch.load(archivo, map_location=device))
+        elegir = cargar(archivo)
         env = FlappyImagenes(max_pasos=base["eval_max_pasos"], limite_tuberias=base["eval_limite_tuberias"])
         juego = env.env.unwrapped
 
@@ -44,9 +42,7 @@ def analizar(archivos):
             fin = False
             while not fin:
                 paso = paso + 1
-                with torch.no_grad():
-                    q = red(torch.as_tensor(state, device=device).unsqueeze(0))
-                action = int(torch.argmax(q).item())
+                action = elegir(state)
                 state, reward, terminated, truncated, info = env.step(action)
                 fin = terminated or truncated
                 for abajo in juego._lower_pipes:
@@ -112,24 +108,47 @@ def analizar(archivos):
         if ok + mal > 0:
             texto.append("   " + nombre.ljust(22) + " | " + str(ok + mal).rjust(5) + " | " + str(mal).rjust(4) + " | " +
                          str(round(100 * mal / (ok + mal), 1)) + " %")
+
+    # las dos cosas juntas: en cada tipo de tramo, cuantos choques son arriba y cuantos abajo
+    texto.append("")
+    texto.append("contra que tubo segun el cambio de altura | tubo de arriba | tubo de abajo")
+    for desde, hasta, nombre in grupos:
+        arriba = 0
+        abajo = 0
+        for tipo, c in choques:
+            if c is not None and desde <= c < hasta:
+                if tipo == "tubo de arriba":
+                    arriba = arriba + 1
+                if tipo == "tubo de abajo":
+                    abajo = abajo + 1
+        texto.append("   " + nombre.ljust(22) + " | " + str(arriba).rjust(5) + " | " + str(abajo).rjust(5))
+    primera = 0
+    for tipo, c in choques:
+        if c is None:
+            primera = primera + 1
+    texto.append("   (choques en la primera tuberia, sin cambio de altura: " + str(primera) + ")")
     return texto
 
 
-if len(sys.argv) > 1:
+# archivo de resultados de cada metodo
+NOMBRES = {"DQN": "dqn", "Double DQN": "double", "PPO": "ppo"}
+
+if len(sys.argv) > 1 and sys.argv[1].endswith(".pt"):
+    # redes sueltas: solo lo escribe
     for linea in analizar(sys.argv[1:]):
         print(linea)
 else:
-    # las 3 redes de cada metodo juntas
-    metodos = {
-        "dqn": ["resultados/final/dqn_seed0.pt", "resultados/final/dqn_seed1.pt", "resultados/final/dqn_seed2.pt"],
-        "double": ["resultados/final/double_dqn_seed0.pt", "resultados/final/double_dqn_seed1.pt", "resultados/final/double_dqn_seed2.pt"],
-    }
+    # todos los metodos, o solo los que se pongan (p. ej. python analizar_choques.py DQN PPO)
+    nombres = list(REDES)
+    if len(sys.argv) > 1:
+        nombres = sys.argv[1:]
     os.makedirs("resultados/analisis", exist_ok=True)
-    for nombre, redes in metodos.items():
-        texto = analizar(redes)
-        with open("resultados/analisis/choques_" + nombre + ".txt", "w", encoding="utf-8") as f:
+    for nombre in nombres:
+        texto = analizar(REDES[nombre])
+        with open("resultados/analisis/choques_" + NOMBRES[nombre] + ".txt", "w", encoding="utf-8") as f:
             for linea in texto:
                 f.write(linea + "\n")
+        print(nombre)
         for linea in texto:
             print(linea)
-        print("guardado resultados/analisis/choques_" + nombre + ".txt")
+        print("guardado resultados/analisis/choques_" + NOMBRES[nombre] + ".txt")

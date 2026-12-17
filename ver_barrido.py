@@ -1,6 +1,6 @@
 # graficas del barrido: barrido.html (tabla + curvas), barrido_<hiper>.png (resultado segun el valor)
 # y curvas_<hiper>.png (curvas de aprendizaje de cada valor)
-# uso: python ver_barrido.py configs/barrido.yaml
+# uso: python ver_barrido.py configs/barrido_lr_y_C.yaml
 
 import glob
 import json
@@ -14,7 +14,7 @@ import matplotlib.pyplot as plt
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
-archivo = "configs/barrido.yaml"
+archivo = "configs/barrido_lr_y_C.yaml"
 if len(sys.argv) > 1:
     archivo = sys.argv[1]
 with open(archivo) as f:

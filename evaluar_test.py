@@ -1,14 +1,17 @@
 # evaluacion final (test): todos los agentes en los mismos 50 mapas nuevos (5000-5049), sin azar
-# el A2C no esta porque se paro a mitad y no tiene red final
-# uso: python evaluar_test.py
+# aleatorio, regla simple y DQN, Double DQN y PPO (2M pasos, 3 semillas cada uno)
+# uso: python evaluar_test.py          (todos)
+#      python evaluar_test.py PPO      (solo ese metodo; el resto de resultados se queda igual)
 
 import json
 import os
+import sys
 from multiprocessing import Pool
 import numpy as np
 import yaml
+from cargar_red import REDES
 
-with open("configs/base.yaml") as f:
+with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
 
 # ajustes del test
@@ -16,16 +19,8 @@ TEST = dict(base)
 TEST["episodios_eval"] = base["episodios_test"]
 TEST["semilla_eval"] = base["semilla_test"]
 
-AGENTES = {
-    "DQN": ["resultados/final/dqn_seed0.pt", "resultados/final/dqn_seed1.pt", "resultados/final/dqn_seed2.pt"],
-    "Double DQN": ["resultados/final/double_dqn_seed0.pt", "resultados/final/double_dqn_seed1.pt", "resultados/final/double_dqn_seed2.pt"],
-    "PPO (valores de las diapositivas)": ["resultados/ppo/ppo_seed0.pt"],
-    "PPO (basado en Schulman 2017, Atari)": ["resultados/ppo_atari/ppo_atari_seed0.pt"],
-}
-CONFIG_PPO = {
-    "PPO (valores de las diapositivas)": "configs/ppo.yaml",
-    "PPO (basado en Schulman 2017, Atari)": "configs/ppo_atari.yaml",
-}
+AGENTES = REDES  # las redes finales de cada metodo (cargar_red.py)
+CONFIG_PPO = {"PPO": "configs/ppo_final.yaml"}
 
 
 # una red entrenada: la cargo y juego los mapas de test
@@ -77,13 +72,20 @@ def evaluar_regla():
 if __name__ == "__main__":
     print("test:", base["episodios_test"], "mapas desde el", base["semilla_test"],
           "| hasta", base["eval_limite_tuberias"], "tuberias", flush=True)
+    # que metodos evaluo: todos, o solo los que se pongan al ejecutarlo
+    metodos = list(AGENTES)
+    if len(sys.argv) > 1:
+        metodos = sys.argv[1:]
     resultados = {}
     # 4 evaluaciones a la vez
     with Pool(4) as pool:
-        trabajos = [pool.apply_async(evaluar_azar), pool.apply_async(evaluar_regla)]
-        for metodo, ficheros in AGENTES.items():
+        trabajos = []
+        if len(sys.argv) == 1:
+            trabajos = [pool.apply_async(evaluar_azar), pool.apply_async(evaluar_regla)]
+        for metodo in metodos:
+            ficheros = AGENTES[metodo]
             for f in ficheros:
-                # las redes de PPO no estan en GitHub (no aprendieron); si falta una, me la salto
+                # si falta una red, me la salto
                 if not os.path.exists(f):
                     print("no encuentro", f, "-> me lo salto", flush=True)
                     continue
@@ -96,7 +98,19 @@ if __name__ == "__main__":
             print(metodo, os.path.basename(fichero), "-> tuberias media", round(np.mean(tub), 1),
                   "| exito", round(100 * np.mean(np.array(tub) >= base["eval_limite_tuberias"])), "%", flush=True)
 
+    # si solo se evaluan algunos metodos, los resultados que ya habia de los demas se conservan
     os.makedirs("resultados/test", exist_ok=True)
+    if os.path.exists("resultados/test/eval_test.json"):
+        with open("resultados/test/eval_test.json") as f:
+            anteriores = json.load(f)["resultados"]
+        for metodo in anteriores:
+            if metodo not in resultados:
+                resultados[metodo] = anteriores[metodo]
+        # mismo orden que antes, y los nuevos al final
+        ordenados = {}
+        for metodo in list(anteriores) + list(resultados):
+            ordenados[metodo] = resultados[metodo]
+        resultados = ordenados
     datos = {"mapas": base["episodios_test"], "semilla_test": base["semilla_test"],
              "limite_tuberias": base["eval_limite_tuberias"], "resultados": resultados}
     with open("resultados/test/eval_test.json", "w") as f:

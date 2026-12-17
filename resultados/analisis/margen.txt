@@ -1,12 +1,20 @@
 margen al pasar por los huecos (mapas de test 5000-5049, hasta 50 tuberias). maximo posible 38 px
 
-DQN dqn_seed0.pt: 1563 tuberias | margen medio 9.0 px | con menos de 5 px: 18.4 %
-DQN dqn_seed1.pt: 1646 tuberias | margen medio 10.0 px | con menos de 5 px: 11.2 %
-DQN dqn_seed2.pt: 1318 tuberias | margen medio 8.8 px | con menos de 5 px: 18.1 %
-DQN (3 semillas juntas): 4527 tuberias | margen medio 9.3 px | minimo -10 px | con menos de 5 px: 15.7 %
+DQN dqn_2m_seed0.pt: 1983 tuberias | margen medio 8.7 px | con menos de 5 px: 17.4 %
+DQN dqn_2m_seed1.pt: 2397 tuberias | margen medio 6.2 px | con menos de 5 px: 34.0 %
+DQN dqn_2m_seed2.pt: 1481 tuberias | margen medio 5.9 px | con menos de 5 px: 38.1 %
+DQN (3 semillas juntas): 5861 tuberias | margen medio 7.0 px | minimo -10 px | con menos de 5 px: 29.4 %
+   margen medio con el tubo de arriba: 15.2 px | con el de abajo: 10.4 px
 
-Double DQN double_dqn_seed0.pt: 1719 tuberias | margen medio 9.5 px | con menos de 5 px: 12.3 %
-Double DQN double_dqn_seed1.pt: 1406 tuberias | margen medio 8.4 px | con menos de 5 px: 21.3 %
-Double DQN double_dqn_seed2.pt: 2041 tuberias | margen medio 8.9 px | con menos de 5 px: 16.9 %
-Double DQN (3 semillas juntas): 5166 tuberias | margen medio 9.0 px | minimo -10 px | con menos de 5 px: 16.6 %
+Double DQN double_dqn_2m_seed0.pt: 2055 tuberias | margen medio 8.7 px | con menos de 5 px: 18.6 %
+Double DQN double_dqn_2m_seed1.pt: 2186 tuberias | margen medio 9.7 px | con menos de 5 px: 12.0 %
+Double DQN double_dqn_2m_seed2.pt: 1952 tuberias | margen medio 6.9 px | con menos de 5 px: 29.6 %
+Double DQN (3 semillas juntas): 6193 tuberias | margen medio 8.5 px | minimo -10 px | con menos de 5 px: 19.7 %
+   margen medio con el tubo de arriba: 11.4 px | con el de abajo: 15.3 px
+
+PPO ppo_final_seed0.pt: 1866 tuberias | margen medio 10.3 px | con menos de 5 px: 11.0 %
+PPO ppo_final_seed1.pt: 1331 tuberias | margen medio 10.0 px | con menos de 5 px: 13.1 %
+PPO ppo_final_seed2.pt: 2124 tuberias | margen medio 10.5 px | con menos de 5 px: 9.4 %
+PPO (3 semillas juntas): 5321 tuberias | margen medio 10.3 px | minimo -10 px | con menos de 5 px: 10.9 %
+   margen medio con el tubo de arriba: 13.6 px | con el de abajo: 16.4 px
 

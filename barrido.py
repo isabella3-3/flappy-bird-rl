@@ -1,6 +1,6 @@
-# barrido de hiperparametros: cambia uno cada vez (el resto como en base.yaml), con varias semillas
+# barrido de hiperparametros: cambia uno cada vez (el resto como en su yaml base), con varias semillas
 # lanza varios entrenamientos a la vez y se salta los que ya estan hechos
-# uso: python barrido.py configs/barrido.yaml
+# uso: python barrido.py configs/barrido_lr_y_C.yaml
 
 import os
 import sys
@@ -21,7 +21,7 @@ def lanzar(prueba):
 
 
 if __name__ == "__main__":
-    archivo = "configs/barrido.yaml"
+    archivo = "configs/barrido_lr_y_C.yaml"
     if len(sys.argv) > 1:
         archivo = sys.argv[1]
     with open(archivo) as f:
@@ -44,9 +44,12 @@ if __name__ == "__main__":
                 for h in barrido["barrer"]:
                     nombre = nombre + h + "_" + str(params[h]) + "_"
                 nombre = nombre + "seed" + str(seed)
-                # para los finales: nombre corto
+                # para los finales: nombre corto (el prefijo puede depender del valor, p. ej. dqn / double_dqn)
                 if "prefijo" in barrido:
-                    nombre = barrido["prefijo"] + "_seed" + str(seed)
+                    prefijo = barrido["prefijo"]
+                    if isinstance(prefijo, dict):
+                        prefijo = prefijo[valor]
+                    nombre = prefijo + "_seed" + str(seed)
                 if nombre in hechos:
                     continue
                 hechos.append(nombre)

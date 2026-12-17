@@ -2,15 +2,14 @@
 # uso: python jugar_yo.py
 
 import pygame
-import torch
 import yaml
 from imagenes import FlappyImagenes
-from dqn import RedQ
+from cargar_red import cargar
 
 partidas = 3
 semillas = [3000, 3001, 3002]  # mismos mapas para mi y para la IA
 
-with open("configs/base.yaml") as f:
+with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
 env = FlappyImagenes(max_pasos=base["eval_max_pasos"], limite_tuberias=base["eval_limite_tuberias"])
 pygame.init()
@@ -18,12 +17,10 @@ pantalla = pygame.display.set_mode((288, 512))
 pygame.display.set_caption("Flappy Bird - espacio para saltar")
 reloj = pygame.time.Clock()
 
-
 def dibujar():
     foto = env.env.render()
     pantalla.blit(pygame.surfarray.make_surface(foto.swapaxes(0, 1)), (0, 0))
     pygame.display.flip()
-
 
 # ---- yo ----
 mis_tuberias = []
@@ -60,17 +57,13 @@ for p in range(partidas):
 pygame.quit()
 
 # ---- la IA en los mismos mapas (sin ventana, va rapido) ----
-device = "cuda" if torch.cuda.is_available() else "cpu"
-red = RedQ(2).to(device)
-red.load_state_dict(torch.load("resultados/final/dqn_seed0.pt", map_location=device))
+elegir = cargar("resultados/double_dqn_final/double_dqn_seed1.pt")  # Double DQN, semilla 1 (la mejor en el test)
 ia_tuberias = []
 for p in range(partidas):
     state = env.reset(seed=semillas[p])
     fin = False
     while not fin:
-        with torch.no_grad():
-            q = red(torch.as_tensor(state, device=device).unsqueeze(0))
-        action = int(torch.argmax(q).item())
+        action = elegir(state)
         state, reward, terminated, truncated, info = env.step(action)
         fin = terminated or truncated
     ia_tuberias.append(info["score"])

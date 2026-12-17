@@ -1,0 +1,6 @@
+metodo;semillas;tuberias (test, 50 mapas);exito (llega a 50);retorno;pasos hasta 3 tuberias (entrenamiento);tiempo por entrenamiento (min)
+Aleatorio;-;0.0 +- 0.0;0.0 %;-7.6 +- 0.9;-;-
+Regla simple;-;30.3 +- 16.9;30.0 %;144.5 +- 78.3;-;-
+DQN;3;39.1 +- 7.5;58.7 % +- 15.9;185.5 +- 34.6;108333;395
+Double DQN;3;41.5 +- 1.9;68.7 % +- 7.4;195.9 +- 8.7;111666;389
+PPO;3;35.7 +- 6.5;49.3 % +- 17.2;169.2 +- 30.3;483333;204

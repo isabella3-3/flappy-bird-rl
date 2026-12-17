@@ -1,0 +1,23 @@
+# PPO final: valores para Atari de Schulman et al. (2017), red compartida (ppo.py), 2.000.000 de pasos
+carpeta: resultados/ppo_final
+prefijo: ppo                # nombres: ppo_seed0, ppo_seed1, ppo_seed2
+pasos_totales: 2000000   # PPO necesita muchos mas pasos que el DQN
+max_pasos: 1000
+gamma: 0.99
+lr_actor: 0.00025        # un solo optimizador para toda la red
+n_pasos: 1024            # pasos por lote
+n_epochs: 4              # K
+minibatch_size: 256
+clip_epsilon: 0.1        # recorte
+gae_lambda: 0.95
+entropy_coef: 0.01       # premio por explorar
+normalizar_ventaja: true
+coef_valor: 0.5          # peso del critico en la perdida conjunta
+max_norma_grad: 0.5      # recorte de la norma del gradiente
+seed: 0
+validar_cada: 100000     # validacion periodica para quedarse con la mejor red
+episodios_eval: 10
+semilla_eval: 1000
+eval_limite_tuberias: 50
+eval_max_pasos: 5000
+guardar_cada: 500000     # cada copia ocupa unos 13 MB

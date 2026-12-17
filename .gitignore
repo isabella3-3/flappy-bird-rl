@@ -7,14 +7,17 @@
 # temporales de python
 __pycache__/
 
-# redes: pesan mucho. solo se suben las 6 finales (3 DQN y 3 Double DQN, en resultados/final)
+# redes: pesan mucho. solo se suben las 9 finales (la mejor en validacion de cada entrenamiento de 2M pasos)
 *.pt
-!resultados/final/dqn_seed0.pt
-!resultados/final/dqn_seed1.pt
-!resultados/final/dqn_seed2.pt
-!resultados/final/double_dqn_seed0.pt
-!resultados/final/double_dqn_seed1.pt
-!resultados/final/double_dqn_seed2.pt
+!resultados/dqn_final/dqn_seed0.pt
+!resultados/dqn_final/dqn_seed1.pt
+!resultados/dqn_final/dqn_seed2.pt
+!resultados/double_dqn_final/double_dqn_seed0.pt
+!resultados/double_dqn_final/double_dqn_seed1.pt
+!resultados/double_dqn_final/double_dqn_seed2.pt
+!resultados/ppo_final/ppo_seed0.pt
+!resultados/ppo_final/ppo_seed1.pt
+!resultados/ppo_final/ppo_seed2.pt
 
 # apuntes personales para escribir la memoria
 notas_memoria.txt
@@ -22,30 +25,40 @@ notas_memoria.txt
 # ajustes de Claude Code
 .claude/
 
-# primeras pruebas (antes de varios arreglos) y evaluaciones antiguas, sustituidas por el test
-resultados/dqn_seed0.json
-resultados/doubledqn_seed0.json
-resultados/log_dqn_seed0.txt
-resultados/log_doubledqn_seed0.txt
-resultados/log_reevaluar.txt
-resultados/log_eval_final.txt
+# primeros intentos que no se usan en los resultados finales (se cuentan en la memoria como hallazgos):
+# pruebas piloto, actor-critico (A2C), los dos primeros PPO y DQN / Double DQN de 200.000 pasos
+# (los de 200.000 pasos se quedaron en resultados/final/, que ya no se usa)
+a2c.py
+entrenar_a2c.py
+configs/a2c.yaml
+configs/ppo.yaml
+configs/ppo_atari.yaml
+configs/final.yaml
+resultados/a2c/
+resultados/ppo/
+resultados/ppo_atari/
+resultados/final/dqn_seed*
+resultados/final/double_dqn_seed*
 resultados/final/eval_final.json
 resultados/final/choques_double.txt
+resultados/dqn_seed0.json
+resultados/doubledqn_seed0.json
 resultados/barrido_batch/eval_50mapas.json
 resultados/barrido_batch/barrido_batch_50mapas.png
 
-# diarios de entrenamiento (.txt): lo mismo esta en su .json. se suben solo el del A2C
-# (no tiene json, se paro a mitad) y los resultados de los analisis
+# registros y diarios de entrenamiento (.txt): lo mismo esta en su .json. se suben los resultados de los analisis
 resultados/**/*.txt
-!resultados/a2c/a2c_seed0.txt
 !resultados/analisis/*.txt
 !resultados/riesgo_por_cambio.txt
 
-# copia de seguridad local
+# copias de seguridad e imagenes locales
 copia_json_con_eval_antigua.zip
+copia_antes_de_reorganizar.zip
 estado_pajaro.png
 
 # archivos de R / RStudio
 .Rhistory
 .RData
 .Rproj.user/
+memoria/
+copia_antes_de_renombrar.zip

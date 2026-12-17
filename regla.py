@@ -15,7 +15,7 @@ ALTO_PAJARO = 24
 ANCHO_TUBO = 52
 MARGEN = 15  # salta si la parte de abajo del pajaro esta a menos de 15 px del tubo de abajo
 
-with open("configs/base.yaml") as f:
+with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
 
 
@@ -93,7 +93,7 @@ if __name__ == "__main__":
           "| exito", round(100 * np.mean(tub_eval >= base["eval_limite_tuberias"])), "%",
           "| recompensa", round(rec_eval.mean(), 1), "+-", round(rec_eval.std(), 1))
     # lo guardo para la linea de la regla en las curvas (resultados_finales.py)
-    os.makedirs("resultados/final", exist_ok=True)
-    with open("resultados/final/regla.json", "w") as f:
+    os.makedirs("resultados/comparacion", exist_ok=True)
+    with open("resultados/comparacion/regla.json", "w") as f:
         json.dump({"recompensas_100": rec.tolist(), "tuberias_100": tub.tolist(),
                    "eval_recompensas": rec_eval.tolist(), "eval_tuberias": tub_eval.tolist()}, f)

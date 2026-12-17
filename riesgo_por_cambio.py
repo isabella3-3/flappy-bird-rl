@@ -1,36 +1,32 @@
 # hipotesis: el riesgo de chocar tiene forma de "U" segun cuanto cambia la altura del hueco
 # (cambios grandes dificiles, misma altura pide saltos precisos, cambios pequeños lo mas facil)
-# juega los mapas de test con DQN y Double DQN (3 semillas) y para cada cambio de altura
+# juega los mapas de test con DQN, Double DQN y PPO (3 semillas cada uno) y para cada cambio de altura
 # cuenta tuberias pasadas y choques: riesgo = choques / (pasadas + choques)
 # guarda resultados/riesgo_por_cambio.txt, .json y .png
 # uso: python riesgo_por_cambio.py
 
 import json
 import numpy as np
-import torch
 import yaml
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import entrenar  # modo determinista
 from imagenes import FlappyImagenes
-from dqn import RedQ
+from cargar_red import cargar, REDES
 
 ANCHO_PAJARO = 34
 ANCHO_TUBO = 52
-with open("configs/base.yaml") as f:
+with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
-redes = ["resultados/final/dqn_seed0.pt", "resultados/final/dqn_seed1.pt", "resultados/final/dqn_seed2.pt",
-         "resultados/final/double_dqn_seed0.pt", "resultados/final/double_dqn_seed1.pt", "resultados/final/double_dqn_seed2.pt"]
-device = "cuda" if torch.cuda.is_available() else "cpu"
+redes = REDES["DQN"] + REDES["Double DQN"] + REDES["PPO"]
 env = FlappyImagenes(max_pasos=base["eval_max_pasos"], limite_tuberias=base["eval_limite_tuberias"])
 juego = env.env.unwrapped
 
 pasadas = {}  # cambio (px, + = subir) -> tuberias pasadas con ese cambio
 choques = {}  # cambio -> choques en una tuberia con ese cambio
 for archivo in redes:
-    red = RedQ(2).to(device)
-    red.load_state_dict(torch.load(archivo, map_location=device))
+    elegir = cargar(archivo)
     for i in range(base["episodios_test"]):
         state = env.reset(seed=base["semilla_test"] + i)
         huecos = {}  # igual que en analizar_choques.py
@@ -38,9 +34,7 @@ for archivo in redes:
         fin = False
         while not fin:
             paso = paso + 1
-            with torch.no_grad():
-                q = red(torch.as_tensor(state, device=device).unsqueeze(0))
-            action = int(torch.argmax(q).item())
+            action = elegir(state)
             state, reward, terminated, truncated, info = env.step(action)
             fin = terminated or truncated
             for abajo in juego._lower_pipes:
@@ -70,7 +64,7 @@ for archivo in redes:
                 choques[c] = choques[c] + 1
     print("hecho", archivo, flush=True)
 
-texto = ["riesgo de choque segun el cambio de altura (DQN y Double DQN, 3 semillas, mapas de test)", "",
+texto = ["riesgo de choque segun el cambio de altura (DQN, Double DQN y PPO, 3 semillas cada uno, mapas de test)", "",
          "cambio (px, + = subir) | tuberias pasadas | choques | riesgo"]
 todos = sorted(set(pasadas) | set(choques))
 filas = []
@@ -116,7 +110,7 @@ plt.figure(figsize=(8, 4))
 plt.bar(x, y, width=7, color=colores)
 plt.xlabel("cambio de altura del hueco respecto a la tuberia anterior (px)   <- bajar | subir ->")
 plt.ylabel("riesgo de chocar en esa tuberia (%)")
-plt.title("Riesgo de choque segun el cambio de altura\n(DQN y Double DQN, 3 semillas, 50 mapas de test)", fontsize=10)
+plt.title("Riesgo de choque segun el cambio de altura\n(DQN, Double DQN y PPO, 3 semillas cada uno, 50 mapas de test)", fontsize=10)
 plt.xticks(x)
 plt.grid(axis="y", alpha=0.3)
 plt.tight_layout()
