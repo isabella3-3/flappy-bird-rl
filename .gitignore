@@ -54,7 +54,7 @@ resultados/**/*.txt
 # copias de seguridad e imagenes locales
 copia_json_con_eval_antigua.zip
 copia_antes_de_reorganizar.zip
-estado_pajaro.png
+/estado_pajaro.png
 
 # archivos de R / RStudio
 .Rhistory

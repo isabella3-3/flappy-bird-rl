@@ -1,15 +1,21 @@
 # curvas de aprendizaje (DQN, Double DQN y PPO, con el aleatorio y la regla) y tabla final del test
-# antes hay que ejecutar evaluar_test.py y regla.py
-# uso: python resultados_finales.py
+# antes hay que ejecutar evaluacion/evaluar_test.py y metodos/regla.py
+# uso: python evaluacion/resultados_finales.py
 
-import json
 import os
+import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
+import json
 import numpy as np
 import yaml
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from imagenes import FlappyImagenes
+from metodos.imagenes import FlappyImagenes
 
 with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
@@ -58,7 +64,9 @@ def azar_entrenamiento(partidas, semilla):
 
 
 # ---------- curvas (durante el entrenamiento) ----------
-fig, ejes = plt.subplots(1, 2, figsize=(12, 4.5))
+# los dos paneles uno encima de otro y a todo el ancho, con letra grande, para que se lean en la memoria
+plt.rcParams["font.size"] = 11
+fig, ejes = plt.subplots(2, 1, figsize=(7, 5.2), sharex=True)
 for nombre, archivos in ENTRENAMIENTOS.items():
     runs = [json.load(open(f)) for f in archivos]
     for k, clave in enumerate(["recompensas_ep", "tuberias_ep"]):
@@ -73,14 +81,15 @@ if os.path.exists(os.path.join(carpeta, "regla.json")):
     regla = json.load(open(os.path.join(carpeta, "regla.json")))
     ejes[0].axhline(np.mean(regla["recompensas_100"]), color="black", linestyle=":", label="regla simple (100 partidas)")
     ejes[1].axhline(np.mean(regla["tuberias_100"]), color="black", linestyle=":", label="regla simple (100 partidas)")
-ejes[0].set_ylabel("retorno por partida (media ult. 100)")
-ejes[1].set_ylabel("tuberias por partida (media ult. 100)")
+ejes[0].set_ylabel("retorno por partida")
+ejes[1].set_ylabel("tuberías por partida")
+ejes[1].set_xlabel("pasos de entrenamiento (millones)")
 for e in ejes:
-    e.set_xlabel("pasos de entrenamiento (millones)")
     e.grid(alpha=0.3)
-    e.legend(fontsize=8, loc="lower right")
-fig.suptitle("Curvas de aprendizaje (media +- desv. entre semillas; durante el entrenamiento, partidas cortadas a 1000 pasos)")
-fig.tight_layout()
+# una sola leyenda debajo de los dos paneles (sin titulo: eso lo dice el pie de la figura en la memoria)
+lineas, nombres = ejes[0].get_legend_handles_labels()
+fig.legend(lineas, nombres, loc="lower center", ncol=3, fontsize=10, frameon=False)
+fig.tight_layout(rect=(0, 0.1, 1, 1))
 fig.savefig(os.path.join(carpeta, "curvas_final.png"), dpi=150)
 print("guardado", os.path.join(carpeta, "curvas_final.png"))
 

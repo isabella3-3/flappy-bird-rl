@@ -1,13 +1,18 @@
 # barrido de hiperparametros: cambia uno cada vez (el resto como en su yaml base), con varias semillas
 # lanza varios entrenamientos a la vez y se salta los que ya estan hechos
-# uso: python barrido.py configs/barrido_lr_y_C.yaml
+# uso: python entrenamiento/barrido.py configs/barrido_lr_y_C.yaml
 
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import contextlib
 from multiprocessing import Pool
 import yaml
-from entrenar import entrenar
+from entrenamiento.entrenar import entrenar
 
 
 # un entrenamiento, con los prints a su txt

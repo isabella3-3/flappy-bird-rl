@@ -103,58 +103,78 @@ entrenamiento y se usa el modo determinista de PyTorch, así que con la misma co
 
 | Qué | Comando | Tiempo aprox. (RTX 5070) |
 |---|---|---|
-| Barrido de `lr` y C (27 entrenamientos) | `python barrido.py configs/barrido_lr_y_C.yaml` | ~5,5 h (4 a la vez) |
-| Barrido de `batch_size` (9 nuevos + los 3 de `batch_size` = 32) | `python barrido.py configs/barrido_batch_size.yaml` | ~2,5 h (4 a la vez) |
-| Gráficas y HTML de un barrido | `python ver_barrido.py configs/barrido_lr_y_C.yaml` | segundos |
-| DQN final (2M pasos, 3 semillas) | `python barrido.py configs/entrenar_dqn_final.yaml` | ~6,5 h (3 a la vez) |
-| Double DQN final (2M pasos, 3 semillas) | `python barrido.py configs/entrenar_double_dqn_final.yaml` | ~6,5 h (3 a la vez) |
-| PPO final (2M pasos), una semilla | `python entrenar_ppo.py configs/ppo_final.yaml 0` (y 1, 2) | ~2,5 h cada uno |
-| Regla simple (para la línea de las curvas) | `python regla.py` | ~5 min |
-| **Evaluación final (test)** de todos los agentes | `python evaluar_test.py` | ~20 min |
-| Tabla y curvas finales | `python resultados_finales.py` | ~1 min |
-| Validación cada 100.000 pasos | `python comparar_familias.py` | segundos |
-| Análisis de choques | `python analizar_choques.py` | ~15 min |
-| Riesgo según el cambio de altura | `python riesgo_por_cambio.py` | ~40 min |
-| Margen al pasar por los huecos | `python medir_margen.py` | ~30 min |
-| Recorridos difíciles | `python probar_dificil.py` | ~15 min |
+| Barrido de `lr` y C (27 entrenamientos) | `python entrenamiento/barrido.py configs/barrido_lr_y_C.yaml` | ~5,5 h (4 a la vez) |
+| Barrido de `batch_size` (9 nuevos + los 3 de `batch_size` = 32) | `python entrenamiento/barrido.py configs/barrido_batch_size.yaml` | ~2,5 h (4 a la vez) |
+| Gráficas y HTML de un barrido | `python entrenamiento/ver_barrido.py configs/barrido_lr_y_C.yaml` | segundos |
+| DQN final (2M pasos, 3 semillas) | `python entrenamiento/barrido.py configs/entrenar_dqn_final.yaml` | ~6,5 h (3 a la vez) |
+| Double DQN final (2M pasos, 3 semillas) | `python entrenamiento/barrido.py configs/entrenar_double_dqn_final.yaml` | ~6,5 h (3 a la vez) |
+| PPO final (2M pasos), una semilla | `python entrenamiento/entrenar_ppo.py configs/ppo_final.yaml 0` (y 1, 2) | ~2,5 h cada uno |
+| Regla simple (para la línea de las curvas) | `python metodos/regla.py` | ~5 min |
+| **Evaluación final (test)** de todos los agentes | `python evaluacion/evaluar_test.py` | ~20 min |
+| Tabla y curvas finales | `python evaluacion/resultados_finales.py` | ~1 min |
+| Validación cada 100.000 pasos | `python evaluacion/comparar_familias.py` | segundos |
+| Análisis de choques | `python analisis/analizar_choques.py` | ~15 min |
+| Riesgo según el cambio de altura | `python analisis/riesgo_por_cambio.py` | ~1 h |
+| Solo redibujar la gráfica del riesgo | `python analisis/riesgo_por_cambio.py grafica` | segundos |
+| Figura del estado (lo que ve la red) | `python analisis/figura_estado.py` | segundos |
+| Margen al pasar por los huecos | `python analisis/medir_margen.py` | ~30 min |
+| Recorridos difíciles | `python analisis/probar_dificil.py` | ~15 min |
 
 Las redes finales (la mejor en validación de cada entrenamiento) están en `resultados/dqn_final/`, `resultados/double_dqn_final/` y `resultados/ppo_final/`.
 
 Para ver jugar a una red en una ventana (DQN, Double DQN o PPO):
 
 ```bash
-python ver_jugar.py resultados/double_dqn_final/double_dqn_seed1.pt 1 5000
+python jugar/ver_jugar.py resultados/double_dqn_final/double_dqn_seed1.pt 1 5000
 # argumentos: red, número de partidas, primer mapa, límite de tuberías (50 por defecto)
 ```
 
-## Archivos
+## Organización del repositorio
 
-**Entorno y métodos**
+```
+flappy-bird-rl/
+├── metodos/         el entorno con imágenes, los agentes (DQN, Double DQN, PPO) y la regla simple
+├── entrenamiento/   entrenar, barridos de hiperparámetros y sus gráficas
+├── evaluacion/      evaluación final en test, tabla y curvas
+├── analisis/        análisis de los fallos y figuras de la memoria
+├── jugar/           ver jugar a las redes o jugar tú
+├── configs/         configuración de cada experimento (YAML)
+└── resultados/      resultados en crudo (JSON), figuras y las 9 redes finales
+```
+
+Todos los scripts se ejecutan desde la carpeta principal, por ejemplo `python analisis/analizar_choques.py`.
+
+**`metodos/`**
 - `imagenes.py`: el juego devolviendo la pila de 4 imágenes en gris de 84×84.
 - `dqn.py`: red convolucional (Mnih et al., 2015), memoria de repetición y agente DQN / Double DQN.
-- `entrenar.py`: bucle de entrenamiento por pasos, validación periódica y función de evaluación.
-- `ppo.py`, `entrenar_ppo.py`: PPO con actor y crítico que comparten la parte convolucional.
+- `ppo.py`: PPO con actor y crítico que comparten la parte convolucional.
 - `regla.py`: baseline con una regla fija.
 - `cargar_red.py`: carga cualquier red final para jugar sin azar.
 
-**Experimentos**
+**`entrenamiento/`**
+- `entrenar.py`: bucle de entrenamiento del DQN por pasos, validación periódica y función de evaluación.
+- `entrenar_ppo.py`: bucle de entrenamiento de PPO.
 - `barrido.py`, `ver_barrido.py`: barridos de hiperparámetros (y entrenamientos finales), gráficas y HTML.
+
+**`evaluacion/`**
 - `evaluar_test.py`: evaluación final de todos los agentes en los mapas de test.
 - `resultados_finales.py`: tabla y curvas finales.
 - `comparar_familias.py`: validación cada 100.000 pasos de DQN, Double DQN y PPO.
 
-**Análisis**
+**`analisis/`**
 - `analizar_choques.py`: contra qué tubo se choca y en qué tipo de tramo (→ `resultados/analisis/choques_*.txt`).
 - `riesgo_por_cambio.py`: riesgo de choque según el cambio de altura del hueco (→ `resultados/riesgo_por_cambio.*`).
 - `medir_margen.py`: con cuánto margen pasa el pájaro por los huecos (→ `resultados/analisis/margen.txt`).
 - `probar_dificil.py`: recorridos difíciles hechos a mano: zigzag, todo abajo, todo arriba y escalera (→ `resultados/analisis/recorridos_dificiles.txt`).
+- `figura_estado.py`: figura de la pantalla del juego y las 4 imágenes del estado (→ `resultados/estado_pajaro.png`).
 
-**Demostraciones**
-- `prueba1_azar.py`: ver jugar al pájaro pulsando al azar.
+**`jugar/`**
 - `ver_jugar.py`: ver jugar una red entrenada.
+- `ver_choques.py`: una red de cada método en el mismo mapa, para ver contra qué tubo choca cada una.
 - `jugar_yo.py`: jugar con el teclado y compararse con la IA en los mismos mapas.
+- `prueba1_azar.py`: ver jugar al pájaro pulsando al azar.
 
-**Resultados** (`resultados/`): un `.json` con los datos de cada entrenamiento (partidas, validaciones y evaluación),
+**`resultados/`**: un `.json` con los datos de cada entrenamiento (partidas, validaciones y evaluación),
 la evaluación de test (`resultados/test/`), los análisis, las figuras y las 9 redes finales (`.pt`).
 Las copias intermedias y las redes del barrido no se suben porque pesan demasiado.
 

@@ -1,12 +1,18 @@
 # ver jugar una red de cada metodo en el mismo mapa, una detras de otra
 # en el mapa 5043 se ve bien donde falla cada uno: DQN choca con el tubo de abajo y Double DQN y PPO con el de arriba
-# uso: python ver_choques.py [mapa] [imagenes por segundo]
-# ej:  python ver_choques.py 5043 60   (60 = el doble de rapido)
+# uso: python jugar/ver_choques.py [mapa] [imagenes por segundo]
+# ej:  python jugar/ver_choques.py 5043 60   (60 = el doble de rapido)
 
+import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import pygame
-from imagenes import FlappyImagenes
-from cargar_red import cargar
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar
 
 mapa = 5043
 if len(sys.argv) > 1:
@@ -67,7 +73,7 @@ for nombre, archivo in JUGADORES:
         pygame.display.flip()
         reloj.tick(velocidad)
 
-    # contra que ha chocado (igual que en analizar_choques.py)
+    # contra que ha chocado (igual que en analisis/analizar_choques.py)
     tipo = "llega a 50 sin chocar"
     if terminated:
         tipo = "choca con el suelo"

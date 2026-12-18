@@ -3,17 +3,64 @@
 # juega los mapas de test con DQN, Double DQN y PPO (3 semillas cada uno) y para cada cambio de altura
 # cuenta tuberias pasadas y choques: riesgo = choques / (pasadas + choques)
 # guarda resultados/riesgo_por_cambio.txt, .json y .png
-# uso: python riesgo_por_cambio.py
+# uso: python analisis/riesgo_por_cambio.py           (juega y lo calcula todo, ~1 h)
+#      python analisis/riesgo_por_cambio.py grafica   (solo vuelve a dibujar la grafica)
 
+import os
+import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import json
 import numpy as np
 import yaml
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import entrenar  # modo determinista
-from imagenes import FlappyImagenes
-from cargar_red import cargar, REDES
+from entrenamiento import entrenar  # modo determinista
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar, REDES
+
+
+# grafica: una barra por cada cambio de altura. rojo = el hueco baja, gris = misma altura, azul = sube
+def dibujar(filas):
+    x = []
+    y = []
+    colores = []
+    for f in filas:
+        x.append(f["cambio"])
+        y.append(100 * f["riesgo"])
+        if f["cambio"] < 0:
+            colores.append("tab:red")
+        elif f["cambio"] == 0:
+            colores.append("tab:gray")
+        else:
+            colores.append("tab:blue")
+    plt.rcParams["font.size"] = 11
+    plt.figure(figsize=(7, 3.6))
+    plt.bar(x, y, width=7, color=colores)
+    plt.xlabel("cambio de altura del hueco respecto a la tubería anterior (píxeles)")
+    plt.ylabel("% de tuberías con choque")
+    plt.xticks(x, fontsize=9)
+    plt.grid(axis="y", alpha=0.3)
+    # rotulos para que se vea de un vistazo que lado es bajar y cual subir
+    arriba = max(y) * 1.05
+    plt.text(-40, arriba, "← el hueco baja", color="tab:red", ha="center", fontsize=11)
+    plt.text(40, arriba, "el hueco sube →", color="tab:blue", ha="center", fontsize=11)
+    plt.text(0, arriba, "igual", color="tab:gray", ha="center", fontsize=11)
+    plt.ylim(0, max(y) * 1.18)
+    plt.tight_layout()
+    plt.savefig("resultados/riesgo_por_cambio.png", dpi=150)
+    print("guardado resultados/riesgo_por_cambio.png")
+
+
+# python analisis/riesgo_por_cambio.py grafica -> solo vuelve a dibujar la grafica con el .json guardado (sin jugar)
+if len(sys.argv) > 1 and sys.argv[1] == "grafica":
+    with open("resultados/riesgo_por_cambio.json") as f:
+        dibujar(json.load(f))
+    sys.exit()
 
 ANCHO_PAJARO = 34
 ANCHO_TUBO = 52
@@ -29,7 +76,7 @@ for archivo in redes:
     elegir = cargar(archivo)
     for i in range(base["episodios_test"]):
         state = env.reset(seed=base["semilla_test"] + i)
-        huecos = {}  # igual que en analizar_choques.py
+        huecos = {}  # igual que en analisis/analizar_choques.py
         paso = 0
         fin = False
         while not fin:
@@ -98,26 +145,4 @@ for linea in texto:
 with open("resultados/riesgo_por_cambio.json", "w") as f:
     json.dump(filas, f)
 
-# grafica: rojo = bajar, gris = misma altura, azul = subir
-x = []
-y = []
-colores = []
-for f in filas:
-    x.append(f["cambio"])
-    y.append(100 * f["riesgo"])
-    if f["cambio"] < 0:
-        colores.append("tab:red")
-    elif f["cambio"] == 0:
-        colores.append("tab:gray")
-    else:
-        colores.append("tab:blue")
-plt.figure(figsize=(8, 4))
-plt.bar(x, y, width=7, color=colores)
-plt.xlabel("cambio de altura del hueco respecto a la tuberia anterior (px)   <- bajar | subir ->")
-plt.ylabel("riesgo de chocar en esa tuberia (%)")
-plt.title("Riesgo de choque segun el cambio de altura\n(DQN, Double DQN y PPO, 3 semillas cada uno, 50 mapas de test)", fontsize=10)
-plt.xticks(x)
-plt.grid(axis="y", alpha=0.3)
-plt.tight_layout()
-plt.savefig("resultados/riesgo_por_cambio.png", dpi=150)
-print("guardado resultados/riesgo_por_cambio.png")
+dibujar(filas)

@@ -1,16 +1,21 @@
 # probar las redes finales en recorridos dificiles hechos a mano (no al azar), hasta 50 tuberias
 # el juego tiene 8 alturas de hueco: 0 = el mas alto ... 7 = el mas bajo
 # recorridos: zigzag (bajo, alto, bajo, alto...), bajo, alto, escalera
-# uso: python probar_dificil.py                     (las 9 redes finales, guarda resultados/analisis/recorridos_dificiles.txt)
-#      python probar_dificil.py red.pt zigzag ver   (una red y un recorrido, en una ventana)
+# uso: python analisis/probar_dificil.py                     (las 9 redes finales, guarda resultados/analisis/recorridos_dificiles.txt)
+#      python analisis/probar_dificil.py red.pt zigzag ver   (una red y un recorrido, en una ventana)
 
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import pygame
 import yaml
-import entrenar  # modo determinista
-from imagenes import FlappyImagenes
-from cargar_red import cargar, REDES
+from entrenamiento import entrenar  # modo determinista
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar, REDES
 
 ALTURAS = [20, 30, 40, 50, 60, 70, 80, 90]  # las 8 alturas de hueco del juego
 RECORRIDOS = ["zigzag", "bajo", "alto", "escalera"]

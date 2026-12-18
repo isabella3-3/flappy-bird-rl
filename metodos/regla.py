@@ -1,15 +1,20 @@
 # baseline 2: una regla muy simple, sin aprendizaje
 # "si el pajaro esta demasiado cerca del tubo de abajo de la siguiente tuberia, salta"
 # no mira las imagenes: lee las posiciones del juego
-# uso: python regla.py            (calcula los resultados)
-#      python regla.py ver 5000   (la ves jugar en una ventana, en el mapa 5000)
+# uso: python metodos/regla.py            (calcula los resultados)
+#      python metodos/regla.py ver 5000   (la ves jugar en una ventana, en el mapa 5000)
 
-import json
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
+import json
 import numpy as np
 import yaml
-from imagenes import FlappyImagenes
+from metodos.imagenes import FlappyImagenes
 
 ALTO_PAJARO = 24
 ANCHO_TUBO = 52
@@ -92,7 +97,7 @@ if __name__ == "__main__":
           "tuberias", [int(x) for x in tub_eval], "| media", tub_eval.mean(),
           "| exito", round(100 * np.mean(tub_eval >= base["eval_limite_tuberias"])), "%",
           "| recompensa", round(rec_eval.mean(), 1), "+-", round(rec_eval.std(), 1))
-    # lo guardo para la linea de la regla en las curvas (resultados_finales.py)
+    # lo guardo para la linea de la regla en las curvas (evaluacion/resultados_finales.py)
     os.makedirs("resultados/comparacion", exist_ok=True)
     with open("resultados/comparacion/regla.json", "w") as f:
         json.dump({"recompensas_100": rec.tolist(), "tuberias_100": tub.tolist(),

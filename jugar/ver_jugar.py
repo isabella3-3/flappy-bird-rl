@@ -1,11 +1,17 @@
 # ver jugar al agente entrenado en una ventana
-# uso: python ver_jugar.py [modelo.pt] [partidas] [primer mapa] [limite de tuberias]
-# ej:  python ver_jugar.py resultados/ppo_final/ppo_seed2.pt 1 5000   (sirve para DQN, Double DQN y PPO)
+# uso: python jugar/ver_jugar.py [modelo.pt] [partidas] [primer mapa] [limite de tuberias]
+# ej:  python jugar/ver_jugar.py resultados/ppo_final/ppo_seed2.pt 1 5000   (sirve para DQN, Double DQN y PPO)
 
+import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import pygame
-from imagenes import FlappyImagenes
-from cargar_red import cargar
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar
 
 archivo = "resultados/double_dqn_final/double_dqn_seed1.pt"  # Double DQN, semilla 1 (la mejor en el test)
 if len(sys.argv) > 1:

@@ -1,10 +1,17 @@
 # juego yo (con la barra espaciadora) y luego comparo con la IA en los mismos mapas, hasta 50 tuberias
-# uso: python jugar_yo.py
+# uso: python jugar/jugar_yo.py
 
+import os
+import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import pygame
 import yaml
-from imagenes import FlappyImagenes
-from cargar_red import cargar
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar
 
 partidas = 3
 semillas = [3000, 3001, 3002]  # mismos mapas para mi y para la IA

@@ -1,11 +1,16 @@
 # graficas del barrido: barrido.html (tabla + curvas), barrido_<hiper>.png (resultado segun el valor)
 # y curvas_<hiper>.png (curvas de aprendizaje de cada valor)
-# uso: python ver_barrido.py configs/barrido_lr_y_C.yaml
+# uso: python entrenamiento/ver_barrido.py configs/barrido_lr_y_C.yaml
 
-import glob
-import json
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
+import glob
+import json
 import numpy as np
 import yaml
 import matplotlib

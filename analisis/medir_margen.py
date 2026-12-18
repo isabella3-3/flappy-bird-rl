@@ -2,14 +2,20 @@
 # hueco de 100 px y pajaro de 24 px: por el centro el margen seria 38 px
 # tambien el margen con el tubo de arriba y con el de abajo por separado (para ver si va alto o bajo)
 # juega los mapas de test hasta 50 tuberias con las redes finales y guarda resultados/analisis/margen.txt
-# uso: python medir_margen.py
+# uso: python analisis/medir_margen.py
 
 import os
+import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import numpy as np
 import yaml
-import entrenar  # modo determinista
-from imagenes import FlappyImagenes
-from cargar_red import cargar, REDES
+from entrenamiento import entrenar  # modo determinista
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar, REDES
 
 ALTO_PAJARO = 24
 ANCHO_PAJARO = 34

@@ -1,6 +1,13 @@
 # primera prueba: ver jugar al pajaro pulsando al azar
-# (el aleatorio de la tabla final sale de evaluar_test.py)
+# (el aleatorio de la tabla final sale de evaluacion/evaluar_test.py)
 
+import os
+import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import gymnasium as gym
 import flappy_bird_gymnasium
 import numpy as np

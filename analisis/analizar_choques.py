@@ -1,16 +1,21 @@
 # donde se choca el pajaro: contra que tubo, y si se choca mas cuando el hueco cambia mucho de altura
 # juega los mapas de test hasta 50 tuberias con las redes finales
-# uso: python analizar_choques.py                  (DQN, Double DQN y PPO, guarda resultados/analisis/choques_*.txt)
-#      python analizar_choques.py DQN PPO          (solo esos metodos)
-#      python analizar_choques.py red1.pt red2.pt  (las redes que quieras, solo lo escribe)
+# uso: python analisis/analizar_choques.py                  (DQN, Double DQN y PPO, guarda resultados/analisis/choques_*.txt)
+#      python analisis/analizar_choques.py DQN PPO          (solo esos metodos)
+#      python analisis/analizar_choques.py red1.pt red2.pt  (las redes que quieras, solo lo escribe)
 
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import numpy as np
 import yaml
-import entrenar  # modo determinista
-from imagenes import FlappyImagenes
-from cargar_red import cargar, REDES
+from entrenamiento import entrenar  # modo determinista
+from metodos.imagenes import FlappyImagenes
+from metodos.cargar_red import cargar, REDES
 
 ALTO_PAJARO = 24
 ANCHO_PAJARO = 34
@@ -147,7 +152,7 @@ if len(sys.argv) > 1 and sys.argv[1].endswith(".pt"):
     for linea in analizar(sys.argv[1:]):
         print(linea)
 else:
-    # todos los metodos, o solo los que se pongan (p. ej. python analizar_choques.py DQN PPO)
+    # todos los metodos, o solo los que se pongan (p. ej. python analisis/analizar_choques.py DQN PPO)
     nombres = list(REDES)
     if len(sys.argv) > 1:
         nombres = sys.argv[1:]

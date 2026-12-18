@@ -1,15 +1,20 @@
 # evaluacion final (test): todos los agentes en los mismos 50 mapas nuevos (5000-5049), sin azar
 # aleatorio, regla simple y DQN, Double DQN y PPO (2M pasos, 3 semillas cada uno)
-# uso: python evaluar_test.py          (todos)
-#      python evaluar_test.py PPO      (solo ese metodo; el resto de resultados se queda igual)
+# uso: python evaluacion/evaluar_test.py          (todos)
+#      python evaluacion/evaluar_test.py PPO      (solo ese metodo; el resto de resultados se queda igual)
 
-import json
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
+import json
 from multiprocessing import Pool
 import numpy as np
 import yaml
-from cargar_red import REDES
+from metodos.cargar_red import REDES
 
 with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
@@ -19,22 +24,22 @@ TEST = dict(base)
 TEST["episodios_eval"] = base["episodios_test"]
 TEST["semilla_eval"] = base["semilla_test"]
 
-AGENTES = REDES  # las redes finales de cada metodo (cargar_red.py)
+AGENTES = REDES  # las redes finales de cada metodo (metodos/cargar_red.py)
 CONFIG_PPO = {"PPO": "configs/ppo_final.yaml"}
 
 
 # una red entrenada: la cargo y juego los mapas de test
 def evaluar_red(metodo, fichero):
     import torch
-    import entrenar
+    from entrenamiento import entrenar
     device = "cuda" if torch.cuda.is_available() else "cpu"
     if metodo in CONFIG_PPO:
-        from ppo import AgentePPO
+        from metodos.ppo import AgentePPO
         with open(CONFIG_PPO[metodo]) as f:
             params = yaml.safe_load(f)
         agente = AgentePPO(2, params, device)
     else:
-        from dqn import AgenteDQN
+        from metodos.dqn import AgenteDQN
         params = dict(base)
         params["buffer_capacity"] = 1  # para jugar no hace falta memoria
         agente = AgenteDQN(2, params, device)
@@ -44,7 +49,7 @@ def evaluar_red(metodo, fichero):
 
 
 def evaluar_azar():
-    from imagenes import FlappyImagenes
+    from metodos.imagenes import FlappyImagenes
     env = FlappyImagenes(max_pasos=base["eval_max_pasos"], limite_tuberias=base["eval_limite_tuberias"])
     env.env.action_space.seed(base["semilla_test"])
     rec = []
@@ -64,7 +69,7 @@ def evaluar_azar():
 
 
 def evaluar_regla():
-    import regla
+    from metodos import regla
     rec, tub = regla.jugar(base["episodios_test"], base["semilla_test"], base["eval_limite_tuberias"], base["eval_max_pasos"])
     return "Regla simple", "-", rec.tolist(), tub.tolist()
 

@@ -9,7 +9,7 @@ import torch.nn as nn
 from torch.distributions import Categorical
 
 
-# la parte convolucional, igual que en RedQ (dqn.py)
+# la parte convolucional, igual que en RedQ (metodos/dqn.py)
 def capas_conv():
     return nn.Sequential(
         nn.Conv2d(4, 32, kernel_size=8, stride=4), nn.ReLU(),

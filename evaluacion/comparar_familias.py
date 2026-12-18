@@ -1,7 +1,14 @@
 # validacion cada 100.000 pasos de DQN, Double DQN (off-policy) y PPO (on-policy)
 # tuberias de media en los 10 mapas de validacion, sin azar (la que se usa para quedarse con la mejor red)
-# uso: python comparar_familias.py
+# uso: python evaluacion/comparar_familias.py
 
+import os
+import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
 import json
 import numpy as np
 import matplotlib
@@ -15,7 +22,9 @@ ENTRENAMIENTOS = {
 }
 COLORES = {"DQN": "tab:blue", "Double DQN": "tab:red", "PPO": "tab:green"}
 
-fig, ejes = plt.subplots(1, 3, figsize=(15, 4.2), sharey=True)
+# un panel por metodo, uno encima de otro y a todo el ancho, para que se lea en la memoria
+plt.rcParams["font.size"] = 11
+fig, ejes = plt.subplots(3, 1, figsize=(7, 5.6), sharex=True, sharey=True)
 for k, (nombre, archivos) in enumerate(ENTRENAMIENTOS.items()):
     curvas = []
     for f in archivos:
@@ -32,12 +41,13 @@ for k, (nombre, archivos) in enumerate(ENTRENAMIENTOS.items()):
                  label="media de " + str(len(archivos)) + " semillas")
     ejes[k].fill_between(pasos, curvas.mean(axis=0) - curvas.std(axis=0), curvas.mean(axis=0) + curvas.std(axis=0),
                          color=COLORES[nombre], alpha=0.15)
-    ejes[k].set_title(nombre)
-    ejes[k].set_xlabel("pasos de entrenamiento (millones)")
+    ejes[k].text(0.01, 0.95, nombre, transform=ejes[k].transAxes, fontsize=12, fontweight="bold",
+                 color=COLORES[nombre], va="top")  # nombre del metodo dentro del panel
+    ejes[k].set_ylim(0, 52)
     ejes[k].grid(alpha=0.3)
-    ejes[k].legend(fontsize=8, loc="lower right")
-ejes[0].set_ylabel("tuberias en validacion (media de 10 mapas)")
-fig.suptitle("Validacion cada 100.000 pasos (sin azar, hasta 50 tuberias). lineas finas: cada semilla")
+    ejes[k].legend(fontsize=9, loc="lower right")
+ejes[1].set_ylabel("tuberías en validación (media de 10 mapas)")
+ejes[2].set_xlabel("pasos de entrenamiento (millones)")
 fig.tight_layout()
 fig.savefig("resultados/comparar_familias.png", dpi=150)
 print("guardado resultados/comparar_familias.png")

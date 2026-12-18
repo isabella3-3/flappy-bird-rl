@@ -1,18 +1,23 @@
 # entrenar PPO en flappy bird con imagenes
 # jugar n pasos, repasar el lote K veces con el recorte y tirarlo
 # cada cierto numero de pasos se valida y se guarda la mejor red (PPO sube y baja mucho)
-# uso: python entrenar_ppo.py configs/ppo_final.yaml [semilla]
+# uso: python entrenamiento/entrenar_ppo.py configs/ppo_final.yaml [semilla]
 
-import json
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
+import json
 import time
 import numpy as np
 import torch
 import yaml
-import entrenar  # modo determinista y la funcion evaluar (la misma que el DQN)
-from imagenes import FlappyImagenes
-from ppo import AgentePPO
+from entrenamiento import entrenar  # modo determinista y la funcion evaluar (la misma que el DQN)
+from metodos.imagenes import FlappyImagenes
+from metodos.ppo import AgentePPO
 
 
 def entrenar_ppo(params, carpeta, nombre):
@@ -67,7 +72,7 @@ def entrenar_ppo(params, carpeta, nombre):
             states, actions, rewards, next_states, terminateds, fines, log_probs = [], [], [], [], [], [], []
 
         # cada validar_cada pasos: jugar sin azar en los mapas de validacion y guardar la mejor red
-        # (con el nombre de siempre, asi evaluar_test.py la usa sin cambios)
+        # (con el nombre de siempre, asi evaluacion/evaluar_test.py la usa sin cambios)
         if step % params.get("validar_cada", 100000) == 0 or step == params["pasos_totales"]:
             _, tub_val = entrenar.evaluar(agente, params)
             validaciones.append([step, float(np.mean(tub_val))])

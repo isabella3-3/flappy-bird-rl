@@ -1,16 +1,21 @@
 # entrenar el DQN en flappy bird con imagenes
 # el bucle va por pasos, no por episodios (Tema 7)
-# uso: python entrenar.py configs/dqn_barrido.yaml
+# uso: python entrenamiento/entrenar.py configs/dqn_barrido.yaml
 
-import json
 import os
 import sys
+# se ejecuta desde cualquier sitio: la carpeta del trabajo va al path (para importar metodos/, entrenamiento/...)
+# y se trabaja desde ella (para que las rutas configs/ y resultados/ funcionen)
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, RAIZ)
+os.chdir(RAIZ)
+import json
 import time
 import numpy as np
 import torch
 import yaml
-from imagenes import FlappyImagenes
-from dqn import AgenteDQN
+from metodos.imagenes import FlappyImagenes
+from metodos.dqn import AgenteDQN
 
 # modo determinista: con la misma semilla sale lo mismo tambien en la GPU
 os.environ["CUBLAS_WORKSPACE_CONFIG"] = ":4096:8"
@@ -56,7 +61,7 @@ def entrenar(params, carpeta, nombre):
     tuberias_ep = []
     pasos_ep = []  # en que paso acaba cada episodio
     # si el yaml tiene validar_cada: validar cada cierto numero de pasos y quedarse con la mejor red
-    # (igual que en entrenar_ppo.py). si no, se guarda la ultima, como antes
+    # (igual que en entrenamiento/entrenar_ppo.py). si no, se guarda la ultima, como antes
     validar_cada = params.get("validar_cada")
     validaciones = []  # [paso, tuberias media] en los mapas de validacion
     mejor = -1.0

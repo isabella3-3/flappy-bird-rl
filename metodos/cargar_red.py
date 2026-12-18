@@ -4,8 +4,8 @@
 
 import torch
 import yaml
-from dqn import RedQ
-from ppo import AgentePPO
+from metodos.dqn import RedQ
+from metodos.ppo import AgentePPO
 
 # las redes finales (2M pasos, 3 semillas): las mejores en validacion
 REDES = {
