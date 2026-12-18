@@ -59,25 +59,34 @@ def analizar(archivos):
             for j in range(1, len(orden)):
                 cambios.append(orden[j - 1] - orden[j])
             n = info["score"]
-            for c in cambios[:n]:  # las n primeras las ha pasado
-                if c is not None:
-                    cambios_ok.append(c)
             tuberias_total.append(n)
+            pasadas = n  # tuberias que ha pasado de verdad
 
             if terminated:
                 # contra que ha chocado
                 y = juego._player_y
                 tipo = "suelo"
                 for arriba, abajo in zip(juego._upper_pipes, juego._lower_pipes):
-                    if juego._player_x + ANCHO_PAJARO > abajo["x"] and juego._player_x < abajo["x"] + ANCHO_TUBO:
+                    # el juego usa pygame.Rect, que se queda con la parte entera de la x del tubo
+                    x_tubo = int(abajo["x"])
+                    if juego._player_x + ANCHO_PAJARO > x_tubo and juego._player_x < x_tubo + ANCHO_TUBO:
                         if y < arriba["y"] + ALTO_TUBO:
                             tipo = "tubo de arriba"
                         elif y + ALTO_PAJARO > abajo["y"]:
                             tipo = "tubo de abajo"
-                if n < len(cambios):
-                    choques.append([tipo, cambios[n]])
+                        # la tuberia del choque se busca por su posicion y no con el score: el juego suma el punto
+                        # antes de mover las tuberias y mira el choque despues, asi que el score puede no cuadrar.
+                        # las tuberias que hay antes que ella en el orden son las que ha pasado
+                        if tipo != "suelo":
+                            pasadas = sorted(huecos).index(round(abajo["x"] + 4 * paso))
+                if pasadas < len(cambios):
+                    choques.append([tipo, cambios[pasadas]])
                 else:
                     choques.append([tipo, None])
+
+            for c in cambios[:pasadas]:  # las primeras 'pasadas' las ha pasado
+                if c is not None:
+                    cambios_ok.append(c)
         env.close()
 
     texto = []

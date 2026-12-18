@@ -15,7 +15,8 @@ with open("configs/dqn_barrido.yaml") as f:
     base = yaml.safe_load(f)
 with open("configs/dqn_final.yaml") as f:
     dqn_final = yaml.safe_load(f)
-UMBRAL = 3  # eficiencia: pasos hasta llegar a 3 tuberias de media
+UMBRAL = 3  # eficiencia: pasos hasta llegar a 3 tuberias de media (ult. 20 partidas)
+VENTANA_FIGURA = 100  # la figura se suaviza con la media de las ult. 100 partidas (como en la practica del DQN)
 carpeta = "resultados/comparacion"
 LIMITE = base["eval_limite_tuberias"]
 
@@ -29,10 +30,10 @@ COLORES = {"DQN": "tab:blue", "Double DQN": "tab:red", "PPO": "tab:green"}
 eje = np.arange(5000, dqn_final["pasos_totales"] + 1, 5000)
 
 
-# curva de una ejecucion: media de las ult. 20 partidas en cada punto del eje
-def curva(run, clave, eje=eje):
+# curva de una ejecucion: media de las ult. 'ventana' partidas en cada punto del eje (media movil)
+def curva(run, clave, eje=eje, ventana=20):
     valores = np.array(run[clave], dtype=float)
-    suave = [valores[max(0, i - 19):i + 1].mean() for i in range(len(valores))]
+    suave = [valores[max(0, i - ventana + 1):i + 1].mean() for i in range(len(valores))]
     return np.interp(eje, run["pasos_ep"], suave)
 
 
@@ -61,7 +62,7 @@ fig, ejes = plt.subplots(1, 2, figsize=(12, 4.5))
 for nombre, archivos in ENTRENAMIENTOS.items():
     runs = [json.load(open(f)) for f in archivos]
     for k, clave in enumerate(["recompensas_ep", "tuberias_ep"]):
-        c = np.array([curva(r, clave) for r in runs])
+        c = np.array([curva(r, clave, eje, VENTANA_FIGURA) for r in runs])
         ejes[k].plot(eje / 1e6, c.mean(axis=0), color=COLORES[nombre], label=nombre + " (" + str(len(runs)) + " semillas)")
         ejes[k].fill_between(eje / 1e6, c.mean(axis=0) - c.std(axis=0), c.mean(axis=0) + c.std(axis=0),
                              color=COLORES[nombre], alpha=0.15)
@@ -72,8 +73,8 @@ if os.path.exists(os.path.join(carpeta, "regla.json")):
     regla = json.load(open(os.path.join(carpeta, "regla.json")))
     ejes[0].axhline(np.mean(regla["recompensas_100"]), color="black", linestyle=":", label="regla simple (100 partidas)")
     ejes[1].axhline(np.mean(regla["tuberias_100"]), color="black", linestyle=":", label="regla simple (100 partidas)")
-ejes[0].set_ylabel("retorno por partida (media ult. 20)")
-ejes[1].set_ylabel("tuberias por partida (media ult. 20)")
+ejes[0].set_ylabel("retorno por partida (media ult. 100)")
+ejes[1].set_ylabel("tuberias por partida (media ult. 100)")
 for e in ejes:
     e.set_xlabel("pasos de entrenamiento (millones)")
     e.grid(alpha=0.3)

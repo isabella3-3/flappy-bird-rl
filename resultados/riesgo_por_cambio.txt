@@ -1,24 +1,24 @@
 riesgo de choque segun el cambio de altura (DQN, Double DQN y PPO, 3 semillas cada uno, mapas de test)
 
 cambio (px, + = subir) | tuberias pasadas | choques | riesgo
-    -70 |   222 |  19 | 7.88 %
-    -60 |   544 |  26 | 4.56 %
-    -50 |   778 |  11 | 1.39 %
-    -40 |  1036 |   3 | 0.29 %
-    -30 |  1350 |  11 | 0.81 %
-    -20 |  1346 |   6 | 0.44 %
-    -10 |  2074 |  17 | 0.81 %
-      0 |  2148 |  12 | 0.56 %
-     10 |  1963 |  20 | 1.01 %
-     20 |  1739 |  14 | 0.8 %
-     30 |  1269 |  13 | 1.01 %
-     40 |  1047 |  14 | 1.32 %
-     50 |   805 |   4 | 0.49 %
-     60 |   466 |   6 | 1.27 %
-     70 |   206 |   4 | 1.9 %
+    -70 |   221 |  12 | 5.15 %
+    -60 |   539 |  26 | 4.6 %
+    -50 |   775 |   8 | 1.02 %
+    -40 |  1033 |   5 | 0.48 %
+    -30 |  1346 |  10 | 0.74 %
+    -20 |  1342 |   9 | 0.67 %
+    -10 |  2068 |  16 | 0.77 %
+      0 |  2143 |  14 | 0.65 %
+     10 |  1952 |  28 | 1.41 %
+     20 |  1734 |  15 | 0.86 %
+     30 |  1266 |  13 | 1.02 %
+     40 |  1039 |  18 | 1.7 %
+     50 |   803 |   3 | 0.37 %
+     60 |   464 |   2 | 0.43 %
+     70 |   205 |   1 | 0.49 %
 
 agrupado por tamaño del cambio (sin importar si sube o baja):
-   misma altura (0)   | 2148 pasadas | 12 choques | riesgo 0.56 %
-   pequeño (10-20)    | 7122 pasadas | 57 choques | riesgo 0.79 %
-   medio (30-40)      | 4702 pasadas | 41 choques | riesgo 0.86 %
-   grande (50-70)     | 3021 pasadas | 70 choques | riesgo 2.26 %
+   misma altura (0)   | 2143 pasadas | 14 choques | riesgo 0.65 %
+   pequeño (10-20)    | 7096 pasadas | 68 choques | riesgo 0.95 %
+   medio (30-40)      | 4684 pasadas | 46 choques | riesgo 0.97 %
+   grande (50-70)     | 3007 pasadas | 52 choques | riesgo 1.7 %

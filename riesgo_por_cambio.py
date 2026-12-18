@@ -44,24 +44,29 @@ for archivo in redes:
         orden = []
         for clave in sorted(huecos):
             orden.append(huecos[clave])
-        n = info["score"]
+        n = info["score"]  # tuberias que ha pasado de verdad (se corrige abajo si choca)
+        # choque, solo si es contra una tuberia (el pajaro esta dentro de una)
+        dentro = False
+        if terminated:
+            for t in juego._lower_pipes:
+                x_tubo = int(t["x"])  # el juego usa pygame.Rect, que se queda con la parte entera
+                if juego._player_x + ANCHO_PAJARO > x_tubo and juego._player_x < x_tubo + ANCHO_TUBO:
+                    dentro = True
+                    # la tuberia del choque se busca por su posicion y no con el score: el juego suma el punto
+                    # antes de mover las tuberias y mira el choque despues, asi que el score puede no cuadrar.
+                    # las tuberias que hay antes que ella en el orden son las que ha pasado
+                    n = sorted(huecos).index(round(t["x"] + 4 * paso))
         # tuberias pasadas (la primera no cuenta, no tiene anterior)
         for k in range(1, min(n, len(orden))):
             c = orden[k - 1] - orden[k]
             if c not in pasadas:
                 pasadas[c] = 0
             pasadas[c] = pasadas[c] + 1
-        # choque, solo si es contra una tuberia (el pajaro esta dentro de una)
-        if terminated and 0 < n < len(orden):
-            dentro = False
-            for t in juego._lower_pipes:
-                if juego._player_x + ANCHO_PAJARO > t["x"] and juego._player_x < t["x"] + ANCHO_TUBO:
-                    dentro = True
-            if dentro:
-                c = orden[n - 1] - orden[n]
-                if c not in choques:
-                    choques[c] = 0
-                choques[c] = choques[c] + 1
+        if dentro and 0 < n < len(orden):
+            c = orden[n - 1] - orden[n]
+            if c not in choques:
+                choques[c] = 0
+            choques[c] = choques[c] + 1
     print("hecho", archivo, flush=True)
 
 texto = ["riesgo de choque segun el cambio de altura (DQN, Double DQN y PPO, 3 semillas cada uno, mapas de test)", "",

@@ -48,7 +48,10 @@ def medir(archivo):
             dentro_ahora = []
             # miro si el pajaro esta dentro de alguna tuberia
             for arriba, abajo in zip(juego._upper_pipes, juego._lower_pipes):
-                dentro = (juego._player_x + ANCHO_PAJARO > abajo["x"]) and (juego._player_x < abajo["x"] + ANCHO_TUBO)
+                # el juego usa pygame.Rect, que se queda con la parte entera de la x del tubo. si no, cuando
+                # el tubo esta en x = 5.6 parece que solapa 0.6 px con el pajaro y sale un margen negativo falso
+                x_tubo = int(abajo["x"])
+                dentro = (juego._player_x + ANCHO_PAJARO > x_tubo) and (juego._player_x < x_tubo + ANCHO_TUBO)
                 if dentro:
                     borde_arriba = arriba["y"] + ALTO_TUBO  # donde acaba el tubo de arriba
                     borde_abajo = abajo["y"]                # donde empieza el tubo de abajo

@@ -51,14 +51,15 @@ DQN, Double DQN y PPO: media ± desviación típica entre 3 semillas. Baselines:
 Coste: con una GPU NVIDIA RTX 5070 Laptop, cada entrenamiento de DQN o Double DQN de 2M pasos tarda ~6,5 h (4 a la vez) y cada PPO ~2,5–4 h.
 
 Figuras: `resultados/comparacion/curvas_final.png` (curvas de aprendizaje con los baselines), `resultados/comparar_familias.png`
-(validación cada 100.000 pasos), `resultados/barrido/barrido_*.png` y `resultados/barrido_batch/barrido_batch_size.png` (barridos)
+(validación cada 100.000 pasos), `resultados/barrido/barrido_*.png`, `resultados/barrido_batch/barrido_batch_size.png` (barridos)
 y `resultados/riesgo_por_cambio.png` (riesgo de choque según el cambio de altura del hueco).
 
 ## Análisis de los fallos (test, 3 semillas por método)
 
+- **Mapa a mapa:** los fallos dependen más de la red que del mapa (solo 1 de los 50 mapas lo completan las 9 redes y ninguno es imposible para todas); Double DQN es el más regular y PPO con la semilla 1, el más irregular.
 - **Contra qué se choca:** DQN choca sobre todo con el tubo de abajo (76 %); Double DQN y PPO, con el de arriba (79 % y 67 %). Nadie choca con el suelo.
-- **Margen:** los tres pasan muy justos (7,0 / 8,5 / 10,3 px de media, de 38 posibles). DQN vuela más cerca del tubo de abajo y Double DQN y PPO, del de arriba, lo que explica contra qué se chocan.
-- **Riesgo según el cambio de altura del hueco:** mantener la altura es lo más seguro (0,56 % de choque por tubería) y el riesgo crece con el tamaño del cambio (2,26 % en cambios de 50–70 px). Las bajadas grandes son lo más peligroso (bajar 70 px: 7,9 %; subir 70 px: 1,9 %).
+- **Margen:** los tres pasan muy justos (7,8 / 9,3 / 11,2 px de media, de 38 posibles). DQN vuela más cerca del tubo de abajo y Double DQN y PPO, del de arriba, lo que explica contra qué se chocan.
+- **Riesgo según el cambio de altura del hueco:** mantener la altura tiene poco riesgo (0,65 % de choque por tubería), parecido al de los cambios de 10–40 px (~1 %). El riesgo alto se concentra en las bajadas grandes (bajar 60 px: 4,6 %; bajar 70 px: 5,2 %), mientras que subir 50–70 px es de lo más seguro (0,4–0,5 %).
 - **Recorridos difíciles hechos a mano:** Double DQN supera todos (zigzag, todo abajo, todo arriba y escalera) salvo el zigzag en 2 semillas; DQN falla según la semilla y PPO falla mucho con la semilla 1.
 
 ## Barrido de hiperparámetros (DQN, validación)

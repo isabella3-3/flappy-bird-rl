@@ -5,16 +5,16 @@ choques: 47
    suelo : 0 (0 %)
 
 cambio de altura del hueco (px, + = subir) | tuberias | choques | % choque
-   bajar mucho (< -40)    |   574 |   14 | 2.4 %
-   bajar un poco          |  2062 |    9 | 0.4 %
-   misma altura           |   773 |    3 | 0.4 %
-   subir un poco          |  2190 |   19 | 0.9 %
-   subir mucho (> 40)     |   516 |    2 | 0.4 %
+   bajar mucho (< -40)    |   569 |   13 | 2.3 %
+   bajar un poco          |  2054 |    8 | 0.4 %
+   misma altura           |   772 |    4 | 0.5 %
+   subir un poco          |  2181 |   20 | 0.9 %
+   subir mucho (> 40)     |   514 |    2 | 0.4 %
 
 contra que tubo segun el cambio de altura | tubo de arriba | tubo de abajo
-   bajar mucho (< -40)    |    13 |     1
-   bajar un poco          |     4 |     5
-   misma altura           |     3 |     0
-   subir un poco          |    15 |     4
-   subir mucho (> 40)     |     2 |     0
+   bajar mucho (< -40)    |    13 |     0
+   bajar un poco          |     6 |     2
+   misma altura           |     3 |     1
+   subir un poco          |    14 |     6
+   subir mucho (> 40)     |     1 |     1
    (choques en la primera tuberia, sin cambio de altura: 0)
