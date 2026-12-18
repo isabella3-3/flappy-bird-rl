@@ -23,6 +23,9 @@ with open(barrido["base"]) as f:
     base = yaml.safe_load(f)
 carpeta = barrido["carpeta"]
 hipers = list(barrido["barrer"].keys())
+# nombres de los hiperparametros para los ejes de las graficas
+NOMBRES = {"lr": "tasa de aprendizaje", "target_update_freq": "C (pasos entre copias)",
+           "batch_size": "tamaño del minilote"}
 
 # cargar todos los resultados
 runs = []
@@ -101,15 +104,16 @@ for h in hipers:
         if len(elegidos) > 0:
             curvas_valor[v] = np.array([curva(r) for r in elegidos])
 
-    # resultado final segun el valor
-    plt.figure(figsize=(6, 4))
+    # resultado final segun el valor (pequeña y con letra grande porque en la memoria van 3 en fila;
+    # sin titulo, eso ya lo dice el pie de la figura)
+    plt.figure(figsize=(4, 3.2))
     plt.errorbar(valores, medias, yerr=desv, marker="o", capsize=4)
     plt.xscale("log")
     plt.minorticks_off()  # si no, salen numeros pequeños encima de los mios
-    plt.xticks(valores, [str(v) for v in valores])
-    plt.xlabel(h)
-    plt.ylabel("tuberias por partida (evaluacion, max " + str(base["eval_limite_tuberias"]) + ")")
-    plt.title("Barrido de " + h + " (media +- desv., " + str(max(n_semillas)) + " semillas)")
+    plt.xticks(valores, [str(v) for v in valores], fontsize=10)
+    plt.yticks(fontsize=10)
+    plt.xlabel(NOMBRES.get(h, h), fontsize=12)
+    plt.ylabel("tuberías en validación", fontsize=12)
     plt.ylim(0, base["eval_limite_tuberias"] + 1)  # el maximo es el limite de la evaluacion
     plt.grid(alpha=0.3)
     plt.tight_layout()
