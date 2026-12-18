@@ -1,5 +1,5 @@
 # DQN final: 2.000.000 de pasos y 3 semillas (mismo presupuesto que el PPO)
-# uso: python barrido.py configs/entrenar_dqn_final.yaml
+# uso: python entrenamiento/barrido.py configs/entrenar_dqn_final.yaml
 base: configs/dqn_final.yaml
 semillas: [0, 1, 2]
 procesos_a_la_vez: 3

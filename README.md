@@ -48,7 +48,7 @@ DQN, Double DQN y PPO: media ± desviación típica entre 3 semillas. Baselines:
 - **PPO** llega a un nivel parecido, pero necesita unas 4 veces más pasos para empezar a aprender y depende mucho de la semilla (26.9 / 37.5 / 42.6).
 - El rendimiento en validación sube y baja mucho durante el entrenamiento (`resultados/comparar_familias.png`); por eso se guarda la mejor red de cada ejecución.
 
-Coste: con una GPU NVIDIA RTX 5070 Laptop, cada entrenamiento de DQN o Double DQN de 2M pasos tarda ~6,5 h (4 a la vez) y cada PPO ~2,5–4 h.
+Coste: con una GPU NVIDIA RTX 5070 Laptop, cada entrenamiento de DQN o Double DQN de 2M pasos tarda ~6,5 h (varios a la vez) y cada PPO ~3,5 h.
 
 Figuras: `resultados/comparacion/curvas_final.png` (curvas de aprendizaje con los baselines), `resultados/comparar_familias.png`
 (validación cada 100.000 pasos), `resultados/barrido/barrido_*.png`, `resultados/barrido_batch/barrido_batch_size.png` (barridos)
@@ -56,7 +56,6 @@ y `resultados/riesgo_por_cambio.png` (riesgo de choque según el cambio de altur
 
 ## Análisis de los fallos (test, 3 semillas por método)
 
-- **Mapa a mapa:** los fallos dependen más de la red que del mapa (solo 1 de los 50 mapas lo completan las 9 redes y ninguno es imposible para todas); Double DQN es el más regular y PPO con la semilla 1, el más irregular.
 - **Contra qué se choca:** DQN choca sobre todo con el tubo de abajo (76 %); Double DQN y PPO, con el de arriba (79 % y 67 %). Nadie choca con el suelo.
 - **Margen:** los tres pasan muy justos (7,8 / 9,3 / 11,2 px de media, de 38 posibles). DQN vuela más cerca del tubo de abajo y Double DQN y PPO, del de arriba, lo que explica contra qué se chocan.
 - **Riesgo según el cambio de altura del hueco:** mantener la altura tiene poco riesgo (0,65 % de choque por tubería), parecido al de los cambios de 10–40 px (~1 %). El riesgo alto se concentra en las bajadas grandes (bajar 60 px: 4,6 %; bajar 70 px: 5,2 %), mientras que subir 50–70 px es de lo más seguro (0,4–0,5 %).
@@ -108,17 +107,17 @@ entrenamiento y se usa el modo determinista de PyTorch, así que con la misma co
 | Gráficas y HTML de un barrido | `python entrenamiento/ver_barrido.py configs/barrido_lr_y_C.yaml` | segundos |
 | DQN final (2M pasos, 3 semillas) | `python entrenamiento/barrido.py configs/entrenar_dqn_final.yaml` | ~6,5 h (3 a la vez) |
 | Double DQN final (2M pasos, 3 semillas) | `python entrenamiento/barrido.py configs/entrenar_double_dqn_final.yaml` | ~6,5 h (3 a la vez) |
-| PPO final (2M pasos), una semilla | `python entrenamiento/entrenar_ppo.py configs/ppo_final.yaml 0` (y 1, 2) | ~2,5 h cada uno |
+| PPO final (2M pasos), una semilla | `python entrenamiento/entrenar_ppo.py configs/ppo_final.yaml 0` (y 1, 2) | ~3,5 h cada uno |
 | Regla simple (para la línea de las curvas) | `python metodos/regla.py` | ~5 min |
 | **Evaluación final (test)** de todos los agentes | `python evaluacion/evaluar_test.py` | ~20 min |
 | Tabla y curvas finales | `python evaluacion/resultados_finales.py` | ~1 min |
 | Validación cada 100.000 pasos | `python evaluacion/comparar_familias.py` | segundos |
-| Análisis de choques | `python analisis/analizar_choques.py` | ~15 min |
+| Análisis de choques | `python analisis/analizar_choques.py` | ~1,5 h (los 3 métodos) |
 | Riesgo según el cambio de altura | `python analisis/riesgo_por_cambio.py` | ~1 h |
 | Solo redibujar la gráfica del riesgo | `python analisis/riesgo_por_cambio.py grafica` | segundos |
 | Figura del estado (lo que ve la red) | `python analisis/figura_estado.py` | segundos |
-| Margen al pasar por los huecos | `python analisis/medir_margen.py` | ~30 min |
-| Recorridos difíciles | `python analisis/probar_dificil.py` | ~15 min |
+| Margen al pasar por los huecos | `python analisis/medir_margen.py` | ~1 h |
+| Recorridos difíciles | `python analisis/probar_dificil.py` | ~5 min |
 
 Las redes finales (la mejor en validación de cada entrenamiento) están en `resultados/dqn_final/`, `resultados/double_dqn_final/` y `resultados/ppo_final/`.
 

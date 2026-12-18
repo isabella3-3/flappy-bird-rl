@@ -1,11 +1,11 @@
 recorridos dificiles hechos a mano, hasta 50 tuberias
 red                    | zigzag   | bajo     | alto     | escalera
-dqn_2m_seed0.pt        | 2        | 50       | 50       | 22      
-dqn_2m_seed1.pt        | 50       | 50       | 32       | 50      
-dqn_2m_seed2.pt        | 0        | 22       | 20       | 42      
-double_dqn_2m_seed0.pt | 14       | 50       | 50       | 50      
-double_dqn_2m_seed1.pt | 50       | 50       | 50       | 50      
-double_dqn_2m_seed2.pt | 30       | 50       | 50       | 50      
-ppo_final_seed0.pt     | 50       | 50       | 50       | 38      
-ppo_final_seed1.pt     | 7        | 35       | 4        | 49      
-ppo_final_seed2.pt     | 50       | 50       | 50       | 50      
+dqn_seed0.pt           | 2        | 50       | 50       | 22      
+dqn_seed1.pt           | 50       | 50       | 32       | 50      
+dqn_seed2.pt           | 0        | 22       | 20       | 42      
+double_dqn_seed0.pt    | 14       | 50       | 50       | 50      
+double_dqn_seed1.pt    | 50       | 50       | 50       | 50      
+double_dqn_seed2.pt    | 30       | 50       | 50       | 50      
+ppo_seed0.pt           | 50       | 50       | 50       | 38      
+ppo_seed1.pt           | 7        | 35       | 4        | 49      
+ppo_seed2.pt           | 50       | 50       | 50       | 50      
